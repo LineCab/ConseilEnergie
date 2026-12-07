@@ -1,0 +1,196 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import RingMotif from '../components/RingMotif.astro';
+import { photo } from '../data/photos';
+
+const equipe = [
+  {
+    initials: 'DC',
+    name: 'David Cabaret',
+    role: 'Gérant associé',
+    text: 'Votre interlocuteur pour les devis, le suivi administratif et les dossiers d’aides.',
+  },
+  {
+    initials: 'ML',
+    name: 'Mikhail Li',
+    role: 'Gérant associé',
+    text: 'Côté technique : études, chantiers et mise en service.',
+  },
+];
+
+const engagements = [
+  { t: 'La proximité', d: 'Une équipe basée à Montech, joignable du lundi au vendredi de 8h à 18h.' },
+  { t: 'La même équipe', d: 'David et Mikhail installent ensemble ; quelques sous-traitants seulement pour des chantiers spécifiques.' },
+  { t: 'Le bon conseil', d: 'Pas de surdimensionnement : nous posons ce dont vous avez besoin.' },
+  { t: 'Le suivi', d: 'Entretien, dépannage et SAV sur les équipements que nous posons.' },
+];
+
+const qualifs = [
+  { t: 'RGE', d: 'Reconnu garant de l’environnement : vos aides MaPrimeRénov’ et CEE.' },
+  { t: 'QualiPAC', d: 'Qualification pour l’installation de pompes à chaleur.' },
+  { t: 'Garantie décennale', d: 'Et responsabilité civile professionnelle.' },
+  { t: 'Matériel garanti 5 ans', d: 'Sur la quasi-totalité des équipements posés.' },
+];
+const hero = photo('installation-groupe-toiture');
+---
+<Base
+  title="Conseil énergie, l’entreprise"
+  description="Conseil Énergie, entreprise locale créée en 2024 à Montech : deux associés, plus de 10 ans d’expérience dans le froid, installateur RGE QualiPAC autour de Montech, Montauban et Toulouse."
+  ogImage="installation-groupe-toiture"
+>
+  <section class="intro">
+    <div class="container">
+      <h1>Deux associés, la même équipe sur chaque chantier, et un suivi qui continue après la pose.</h1>
+      <div class="photo intro__photo">
+        <Image src={hero.src} alt={hero.alt} widths={[640, 960, 1200]} sizes="(min-width: 1320px) 1200px, 92vw" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section qui" aria-labelledby="qui-title">
+    <div class="container qui__grid">
+      <div class="qui__text">
+        <h2 id="qui-title">Une entreprise locale</h2>
+        <p>
+          Conseil Énergie est installée à Montech, avec un dépôt opérationnel à Montauban. Nous intervenons autour de
+          Montech, Montauban et Toulouse, chez les particuliers comme chez les professionnels.
+        </p>
+        <p>
+          Derrière l’entreprise, plus de 10 ans d’expérience dans le froid, commercial comme résidentiel. Aujourd’hui,
+          environ 10 installations par mois, et un suivi assuré après la pose.
+        </p>
+      </div>
+      <ul class="equipe" aria-label="L’équipe">
+        {
+          equipe.map((p, i) => (
+            <li data-reveal style={`--reveal-i:${i}`}>
+              <div class="equipe__portrait" aria-hidden="true">
+                <span>{p.initials}</span>
+              </div>
+              <h3>{p.name}</h3>
+              <p class="equipe__role">{p.role}</p>
+              <p class="equipe__text">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--dark" aria-labelledby="engage-title">
+    <RingMotif class="engage-motif" />
+    <div class="container" style="position:relative">
+      <h2 id="engage-title" class="engage__title">Ce sur quoi vous pouvez compter</h2>
+      <ul class="engage">
+        {
+          engagements.map((e, i) => (
+            <li data-reveal style={`--reveal-i:${i}`}>
+              <h3>{e.t}</h3>
+              <p>{e.d}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="qualifications" aria-labelledby="zone-title">
+    <div class="container zone__grid">
+      <div class="zone card">
+        <h2 id="zone-title" class="visually-hidden">Zone d’intervention et qualifications</h2>
+        <div class="zone__map" role="img" aria-label="Zone d’intervention : autour de Montech, entre Montauban au nord et Toulouse au sud">
+          <div class="zone__circle"></div>
+          <span class="zone__pin zone__pin--montauban"><i></i>Montauban<small>Dépôt opérationnel</small></span>
+          <span class="zone__pin zone__pin--montech"><i></i>Montech · siège</span>
+          <span class="zone__pin zone__pin--toulouse"><i></i>Toulouse</span>
+        </div>
+      </div>
+      <ul class="qualifs">
+        {
+          qualifs.map((q) => (
+            <li class="card">
+              <h3>{q.t}</h3>
+              <p>{q.d}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding: clamp(40px, 6vw, 72px) 0 0; }
+  .intro h1 { font-size: clamp(2rem, 1.3rem + 2.8vw, 3.5rem); max-width: 22ch; margin-bottom: clamp(28px, 3vw, 40px); }
+  .intro__photo { aspect-ratio: 1200 / 480; border-radius: var(--radius-lg); }
+  @media (max-width: 639px) {
+    .intro__photo { aspect-ratio: 4 / 3; }
+  }
+
+  .qui__grid { display: grid; gap: 48px; }
+  @media (min-width: 1024px) {
+    .qui__grid { grid-template-columns: 472fr 648fr; gap: 80px; }
+  }
+  .qui__text { display: grid; gap: 20px; align-content: start; }
+  .qui__text p { max-width: 52ch; }
+  .equipe { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+  .equipe li { display: grid; gap: 6px; align-content: start; }
+  .equipe__portrait {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 312 / 400;
+    margin-bottom: 14px;
+    border-radius: var(--radius-lg);
+    background: var(--green-soft);
+    color: var(--green-ink);
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .equipe h3 { font-size: 1.25rem; }
+  .equipe__role { font-size: 0.8125rem; font-weight: 500; color: var(--green-ink); }
+  .equipe__text { font-size: 0.875rem; color: var(--muted); }
+
+  .section--dark :global(.engage-motif) { width: 480px; right: -140px; top: -120px; }
+  .engage__title { max-width: 16ch; margin-bottom: clamp(40px, 5vw, 64px); }
+  .engage { display: grid; gap: 32px; border-top: 2px solid var(--green); padding-top: 28px; }
+  @media (min-width: 640px) {
+    .engage { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .engage { grid-template-columns: repeat(4, 1fr); }
+  }
+  .engage h3 { font-size: 1.125rem; margin-bottom: 10px; }
+  .engage p { font-size: 0.875rem; }
+
+  .zone__grid { display: grid; gap: 20px; }
+  @media (min-width: 1024px) {
+    .zone__grid { grid-template-columns: 700fr 476fr; gap: 24px; }
+  }
+  .zone { padding: 24px; }
+  .zone__map { position: relative; height: clamp(300px, 36vw, 420px); }
+  .zone__circle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(380px, 90%);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1.5px dashed rgb(92 182 80 / 0.55);
+    border-radius: 50%;
+    background: var(--green-soft);
+  }
+  .zone__pin { position: absolute; display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; font-size: 0.875rem; font-weight: 500; color: var(--ink); }
+  .zone__pin i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+  .zone__pin small { grid-column: 2; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+  .zone__pin--montauban { left: 52%; top: 16%; }
+  .zone__pin--montech { left: 38%; top: 44%; font-weight: 600; }
+  .zone__pin--montech i { width: 18px; height: 18px; background: var(--green); border: 3px solid var(--ink); }
+  .zone__pin--toulouse { left: 55%; top: 72%; }
+
+  .qualifs { display: grid; gap: 12px; align-content: start; }
+  .qualifs li { padding: 22px 24px; }
+  .qualifs h3 { font-size: 1.125rem; margin-bottom: 6px; }
+  .qualifs p { font-size: 0.875rem; color: var(--muted); }
+</style>

@@ -1,0 +1,159 @@
+---
+/**
+ * Flux des réseaux sociaux (widget Arturin), léger et respectueux du RGPD :
+ * - par défaut, on affiche des publications statiques (src/data/actualites.ts) ;
+ * - si un code Arturin est renseigné dans src/data/site.ts ET que le visiteur a accepté
+ *   les contenus tiers, le widget est chargé seulement quand le bloc approche de l'écran.
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { posts } from '../data/actualites';
+import { photo } from '../data/photos';
+
+interface Props {
+  mode: 'grid' | 'latest';
+}
+const { mode } = Astro.props;
+const embed = mode === 'grid' ? site.arturin.feed : site.arturin.latest;
+const list = mode === 'grid' ? posts : posts.slice(0, 1);
+const firstSocial = site.socials[0];
+---
+<div class:list={['feed', `feed--${mode}`]} data-feed data-embed={embed || undefined}>
+  <div class="feed__fallback" data-feed-fallback>
+    {
+      mode === 'grid' ? (
+        <ul class="feed__grid">
+          {list.map((p, i) => (
+            <li class="feed-card" data-reveal style={`--reveal-i:${i % 3}`}>
+              <div class="feed-card__img">
+                <Image src={photo(p.photo).src} alt={photo(p.photo).alt} widths={[400, 640]} sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" loading="lazy" />
+              </div>
+              <div class="feed-card__body">
+                {p.date && <p class="feed-card__date">{p.date}</p>}
+                <h3>{p.title}</h3>
+                <a href={p.href ?? firstSocial.href} target="_blank" rel="noopener" class="feed-card__link">
+                  Lire la publication<span class="visually-hidden"> : {p.title}</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <article class="feed-latest">
+          <div class="feed-latest__img">
+            <Image src={photo('installation-groupe-toiture').src} alt={photo('installation-groupe-toiture').alt} widths={[480, 720]} sizes="(min-width: 1024px) 420px, 92vw" loading="lazy" />
+          </div>
+          <div class="feed-latest__body">
+            <p class="eyebrow">Dernière publication sur nos réseaux sociaux</p>
+            <h2>Suivez nos chantiers au fil de l’eau</h2>
+            <p class="feed-latest__text">
+              Un aperçu de notre publication la plus récente, mise à jour automatiquement. Retrouvez tous nos posts sur
+              la page Actualités.
+            </p>
+            <a class="btn btn--secondary btn--sm" href="/actualites/">
+              Voir les actualités <Icon name="arrow-right" size={16} class="arrow" />
+            </a>
+          </div>
+        </article>
+      )
+    }
+  </div>
+  <div class="feed__live" data-feed-live hidden></div>
+  {
+    embed && (
+      <p class="feed__consent" data-feed-consent hidden>
+        Les publications en direct de nos réseaux s’affichent avec un service tiers.
+        <button type="button" data-cookie-settings>Gérer les cookies</button>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .feed__grid { display: grid; gap: 16px; }
+  @media (min-width: 640px) {
+    .feed__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .feed__grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  }
+  .feed-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+  .feed-card__img { aspect-ratio: 16 / 12.5; overflow: hidden; background: var(--paper-2); }
+  .feed-card__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .feed-card__body { display: grid; gap: 10px; align-content: start; padding: 20px 20px 24px; }
+  .feed-card__date { font-size: 0.75rem; color: var(--muted); }
+  .feed-card h3 { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+  .feed-card__link { font-size: 0.8125rem; font-weight: 500; color: var(--green-ink); text-underline-offset: 3px; }
+  .feed-card__link::after { content: ''; position: absolute; inset: 0; }
+  .feed-card { position: relative; }
+
+  .feed-latest {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+  .feed-latest__img { aspect-ratio: 16 / 10; overflow: hidden; }
+  .feed-latest__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .feed-latest__body { display: grid; gap: 12px; justify-items: start; padding: clamp(24px, 4vw, 48px); align-content: center; }
+  .feed-latest h2 { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); }
+  .feed-latest__text { color: var(--muted); max-width: 52ch; margin-bottom: 8px; }
+  @media (min-width: 900px) {
+    .feed-latest { grid-template-columns: minmax(0, 0.62fr) 1fr; }
+    .feed-latest__img { aspect-ratio: auto; min-height: 260px; }
+  }
+  .feed__consent { margin-top: 16px; font-size: 0.8125rem; color: var(--muted); }
+  .feed__consent button { padding: 0; border: 0; background: none; font: inherit; color: var(--green-ink); text-decoration: underline; cursor: pointer; }
+</style>
+
+<script>
+  import { onConsent, getConsent } from '../scripts/consent';
+
+  document.querySelectorAll<HTMLElement>('[data-feed]').forEach((root) => {
+    const embed = root.dataset.embed;
+    if (!embed) return;
+    const live = root.querySelector<HTMLElement>('[data-feed-live]')!;
+    const fallback = root.querySelector<HTMLElement>('[data-feed-fallback]')!;
+    const consentNote = root.querySelector<HTMLElement>('[data-feed-consent]');
+    if (!getConsent()?.social && consentNote) consentNote.hidden = false;
+
+    const mount = () => {
+      // Recrée les balises <script> du code d'intégration pour qu'elles s'exécutent.
+      const tpl = document.createElement('template');
+      tpl.innerHTML = embed;
+      tpl.content.querySelectorAll('script').forEach((old) => {
+        const s = document.createElement('script');
+        for (const { name, value } of Array.from(old.attributes)) s.setAttribute(name, value);
+        s.text = old.text;
+        old.replaceWith(s);
+      });
+      live.append(tpl.content);
+      live.hidden = false;
+      fallback.hidden = true;
+      if (consentNote) consentNote.hidden = true;
+    };
+
+    onConsent('social', () => {
+      if (!('IntersectionObserver' in window)) return mount();
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            mount();
+          }
+        },
+        { rootMargin: '400px 0px' },
+      );
+      io.observe(root);
+    });
+  });
+</script>

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import RingMotif from '../components/RingMotif.astro';
+---
+<Base title="Page introuvable" noindex>
+  <section class="nf">
+    <div class="container nf__inner">
+      <RingMotif class="nf__motif" />
+      <p class="eyebrow">Erreur 404</p>
+      <h1>Cette page n’existe pas, ou plus.</h1>
+      <p class="lead">Le site a été refait : l’adresse que vous cherchez a peut-être changé.</p>
+      <div class="nf__ctas">
+        <a class="btn" href="/">Retour à l’accueil <Icon name="arrow-right" size={16} class="arrow" /></a>
+        <a class="btn btn--secondary" href="/activites/">Voir nos activités</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding: clamp(64px, 10vw, 140px) 0 clamp(24px, 4vw, 40px); position: relative; overflow: hidden; }
+  .nf__inner { position: relative; display: grid; gap: 18px; justify-items: start; }
+  .nf :global(.nf__motif) { width: 360px; right: -60px; top: -80px; }
+  .nf__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+</style>

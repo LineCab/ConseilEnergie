@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<div class="action-bar" aria-label="Contact rapide">
+  <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={16} /> Appeler</a>
+  <a class="btn" href="/contact/">Devis gratuit <Icon name="arrow-right" size={16} /></a>
+</div>
+
+<style>
+  :global(:root) { --action-bar-h: 84px; }
+  @media (min-width: 1024px) {
+    :global(:root) { --action-bar-h: 0px; }
+  }
+  .action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px -16px rgb(36 36 36 / 0.25);
+  }
+  .action-bar .btn { min-height: 48px; }
+  @media (min-width: 1024px) {
+    .action-bar { display: none; }
+  }
+</style>

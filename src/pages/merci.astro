@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+// Page affichée après l'envoi du formulaire quand JavaScript est désactivé.
+---
+<Base title="Demande envoyée" devis={false} noindex>
+  <section class="merci">
+    <div class="container">
+      <div class="merci__card card">
+        <span class="merci__icon" aria-hidden="true"><Icon name="check" size={28} strokeWidth={2.5} /></span>
+        <h1>Merci, votre demande est bien partie.</h1>
+        <p>
+          Un e-mail de confirmation vient de vous être envoyé. Nous vous recontactons du lundi au vendredi, entre 8h et
+          18h. Besoin urgent ? Appelez le <a href={site.phoneHref}>{site.phone}</a>.
+        </p>
+        <a class="btn btn--secondary" href="/">Retour à l’accueil <Icon name="arrow-right" size={16} class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .merci { padding: clamp(48px, 8vw, 120px) 0; }
+  .merci__card { display: grid; gap: 18px; justify-items: start; max-width: 640px; padding: clamp(28px, 5vw, 48px); }
+  .merci h1 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem); }
+  .merci p { color: var(--muted); }
+  .merci a:not(.btn) { color: var(--green-ink); font-weight: 600; }
+  .merci__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--green); color: var(--ink); }
+</style>

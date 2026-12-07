@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../data/site';
+// Les éléments surlignés (classe "todo") sont à compléter avant la mise en ligne.
+---
+<Base title="Mentions légales" devis={false} noindex>
+  <Prose title="Mentions légales">
+    <h2>Éditeur du site</h2>
+    <p>
+      {site.name}, <span class="todo">[forme juridique, capital social]</span><br />
+      Siège : <span class="todo">[adresse complète]</span>, 82700 Montech<br />
+      SIRET : <span class="todo">[à compléter]</span> · RCS <span class="todo">[ville et numéro]</span><br />
+      TVA intracommunautaire : <span class="todo">[à compléter]</span><br />
+      Téléphone : <a href={site.phoneHref}>{site.phone}</a> · E-mail : <a href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+    <p>Directeur de la publication : <span class="todo">[David Cabaret ou Mikhail Li, à confirmer]</span>, gérant associé.</p>
+
+    <h2>Hébergement</h2>
+    <p>
+      OVH SAS, 2 rue Kellermann, 59100 Roubaix, France · <a href="https://www.ovhcloud.com" rel="noopener">ovhcloud.com</a>
+    </p>
+
+    <h2>Qualifications et assurances</h2>
+    <p>
+      Entreprise qualifiée RGE, mention QualiPAC <span class="todo">[numéro de qualification, organisme]</span>.<br />
+      Assurance décennale et responsabilité civile professionnelle : <span class="todo">[assureur, numéro de contrat, zone couverte]</span>.
+    </p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>
+      Les textes, photos et le logo de ce site appartiennent à {site.name}. Toute reproduction sans autorisation est
+      interdite. Les marques citées (Mitsubishi Electric, Heiwa, Atlantic) appartiennent à leurs propriétaires
+      respectifs.
+    </p>
+
+    <h2>Données personnelles et cookies</h2>
+    <p>Voir notre <a href="/confidentialite/">politique de confidentialité</a>.</p>
+  </Prose>
+</Base>
