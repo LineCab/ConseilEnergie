@@ -16,9 +16,10 @@ declare(strict_types=1);
 date_default_timezone_set('Europe/Paris');
 
 // ---- Réglages --------------------------------------------------------------
-const TO_EMAIL      = 'contact@conseilenergie.pro';
+// Les variables d'environnement CONTACT_TO / CONTACT_FROM (Docker) remplacent ces valeurs.
+define('TO_EMAIL', getenv('CONTACT_TO') ?: 'contact@conseilenergie.pro');
 // L'expéditeur doit être une adresse du domaine pour que les e-mails ne finissent pas en spam.
-const FROM_EMAIL    = 'contact@conseilenergie.pro';
+define('FROM_EMAIL', getenv('CONTACT_FROM') ?: 'contact@conseilenergie.pro');
 const FROM_NAME     = 'Conseil Énergie';
 const PHONE         = '07 84 16 65 75';
 const MIN_SECONDS   = 3;        // remplissage plus rapide = robot
@@ -88,7 +89,9 @@ if ($t > 0 && ($elapsed < MIN_SECONDS || $elapsed > MAX_SECONDS)) {
 function rateLimited(): bool
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    $dir = rtrim(sys_get_temp_dir(), '/') . '/ce-contact';
+    // Docker : dossier persistant (volume) ; OVH : dossier temporaire du serveur.
+    $base = (string) ($_SERVER['CE_DATA_DIR'] ?? getenv('CE_DATA_DIR') ?: sys_get_temp_dir());
+    $dir = rtrim($base, '/') . '/ce-contact';
     if (!is_dir($dir) && !@mkdir($dir, 0700, true)) {
         return false;
     }
@@ -170,7 +173,102 @@ function sendMail(string $to, string $subject, string $body, string $replyTo = '
     if ($replyTo !== '') {
         $headers[] = 'Reply-To: ' . $replyTo;
     }
+    // Docker : envoi par un serveur SMTP (variables SMTP_*). OVH : fonction mail() de l'hébergement.
+    if ((string) getenv('SMTP_HOST') !== '') {
+        $ok = smtpSend($to, encodeHeader($subject), $body, $headers, $error);
+        mailLog($ok ? 'envoyé' : 'ÉCHEC ' . $error, $to);
+        return $ok;
+    }
     return mail($to, encodeHeader($subject), $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
+}
+
+/** Journal des envois (sans le contenu des messages), dans le volume de logs Docker. */
+function mailLog(string $status, string $to): void
+{
+    $dir = (string) getenv('CE_LOG_DIR');
+    if ($dir === '' || !is_dir($dir)) {
+        return;
+    }
+    $domain = substr((string) strrchr($to, '@'), 1);
+    @file_put_contents(
+        rtrim($dir, '/') . '/mail.log',
+        date('Y-m-d H:i:s') . ' ' . $status . ' → *@' . $domain . "\n",
+        FILE_APPEND | LOCK_EX
+    );
+}
+
+/**
+ * Client SMTP minimal : STARTTLS (587), TLS direct (465) ou sans chiffrement, authentification LOGIN.
+ * @param string[] $headers
+ */
+function smtpSend(string $to, string $subject, string $body, array $headers, ?string &$error = null): bool
+{
+    $host     = (string) getenv('SMTP_HOST');
+    $security = strtolower((string) (getenv('SMTP_SECURITY') ?: 'starttls'));
+    $port     = (int) (getenv('SMTP_PORT') ?: ($security === 'tls' ? 465 : ($security === 'none' ? 25 : 587)));
+    $user     = (string) getenv('SMTP_USER');
+    $pass     = (string) getenv('SMTP_PASSWORD');
+    $error    = '';
+
+    $remote = ($security === 'tls' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
+    $fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) {
+        $error = "connexion impossible à $host:$port ($errstr)";
+        return false;
+    }
+    stream_set_timeout($fp, 20);
+
+    $read = function () use ($fp): array {
+        $data = '';
+        while (($line = fgets($fp, 1024)) !== false) {
+            $data .= $line;
+            if (strlen($line) < 4 || $line[3] === ' ') {
+                break;
+            }
+        }
+        return [(int) substr($data, 0, 3), $data];
+    };
+    $cmd = function (string $line, array $expect, ?string $label = null) use ($fp, $read, &$error): bool {
+        fwrite($fp, $line . "\r\n");
+        [$code, $data] = $read();
+        if (!in_array($code, $expect, true)) {
+            // Jamais d'identifiant, de mot de passe ni de contenu de message dans le journal
+            $shown = $label ?? (strlen($line) > 60 ? strtok($line, ' ') . ' …' : $line);
+            $error = trim("$shown → $data");
+            return false;
+        }
+        return true;
+    };
+
+    $ehlo = 'EHLO ' . substr((string) strrchr(FROM_EMAIL, '@'), 1);
+    $ok = $read()[0] === 220 && $cmd($ehlo, [250]);
+    if ($ok && $security === 'starttls') {
+        $ok = $cmd('STARTTLS', [220])
+            && stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)
+            && $cmd($ehlo, [250]);
+    }
+    if ($ok && $user !== '') {
+        $ok = $cmd('AUTH LOGIN', [334]) && $cmd(base64_encode($user), [334], 'identifiant SMTP')
+            && $cmd(base64_encode($pass), [235], 'mot de passe SMTP');
+    }
+    if ($ok) {
+        $message = array_merge($headers, [
+            'To: ' . $to,
+            'Subject: ' . $subject,
+            'Date: ' . date('r'),
+            'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . substr(strrchr(FROM_EMAIL, '@'), 1) . '>',
+        ]);
+        $data = implode("\r\n", $message) . "\r\n\r\n"
+            . preg_replace('/^\./m', '..', str_replace(["\r\n", "\r", "\n"], "\r\n", $body));
+        $ok = $cmd('MAIL FROM:<' . FROM_EMAIL . '>', [250])
+            && $cmd('RCPT TO:<' . $to . '>', [250, 251], 'RCPT TO')
+            && $cmd('DATA', [354])
+            && $cmd($data . "\r\n.", [250], 'contenu du message');
+    }
+    @fwrite($fp, "QUIT\r\n");
+    fclose($fp);
+    return $ok;
 }
 
 $fullName = $prenom . ' ' . $nom;

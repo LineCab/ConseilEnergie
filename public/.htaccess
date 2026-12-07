@@ -9,10 +9,18 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Forcer HTTPS et le domaine sans www
-  RewriteCond %{HTTPS} off [OR]
-  RewriteCond %{HTTP_HOST} ^www\. [NC]
-  RewriteRule ^ https://conseilenergie.pro%{REQUEST_URI} [L,R=301]
+  # Forcer HTTPS et le domaine sans www (hébergement OVH)
+  <IfDefine !CE_DOCKER>
+    RewriteCond %{HTTPS} off [OR]
+    RewriteCond %{HTTP_HOST} ^www\. [NC]
+    RewriteRule ^ https://conseilenergie.pro%{REQUEST_URI} [L,R=301]
+  </IfDefine>
+  # Docker : le HTTPS est géré par le proxy placé devant le conteneur
+  <IfDefine CE_DOCKER>
+    RewriteCond %{HTTP:X-Forwarded-Proto} =http [OR]
+    RewriteCond %{HTTP_HOST} ^www\.conseilenergie\.pro$ [NC]
+    RewriteRule ^ https://conseilenergie.pro%{REQUEST_URI} [L,R=301]
+  </IfDefine>
 
   # Ajouter la barre oblique finale aux pages (ex. /contact -> /contact/)
   RewriteCond %{REQUEST_FILENAME} !-f

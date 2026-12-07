@@ -25,6 +25,24 @@ php -S 127.0.0.1:8080 -t dist
 2. Envoyer **tout le contenu** du dossier `dist/` dans le dossier `www/` de l'hébergement (FTP / SFTP), y compris les fichiers cachés `.htaccess` et `.ovhconfig`.
 3. Vérifier que l'adresse `contact@conseilenergie.pro` existe bien chez OVH (elle sert d'expéditeur et de destinataire des e-mails du formulaire).
 
+## Héberger avec Docker
+
+Le dépôt contient un `Dockerfile` (construction du site + Apache/PHP 8.3) et un `docker-compose.yml`.
+
+```bash
+cp .env.example .env      # puis remplir les accès SMTP
+docker compose up -d --build
+```
+
+Le site répond sur le port `HTTP_PORT` (8080 par défaut). Placez devant un proxy HTTPS (Traefik, Caddy, Nginx Proxy Manager…) : le conteneur redirige vers `https://conseilenergie.pro` les requêtes arrivées en HTTP via le proxy (`X-Forwarded-Proto`) et celles sur `www.`.
+
+- **E-mails du formulaire** : `contact.php` se connecte directement au serveur SMTP défini par `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`starttls`, `tls` ou `none`), `SMTP_USER` et `SMTP_PASSWORD`. Pour la boîte OVH : `ssl0.ovh.net`, port 465, `tls`. `CONTACT_TO` / `CONTACT_FROM` changent les adresses de réception et d'envoi.
+- **Stockage persistant** (volumes Docker) :
+  - `site-data` → `/var/lib/conseilenergie` : compteurs anti-abus du formulaire (effacés au bout d'une heure) ;
+  - `site-logs` → `/var/log/conseilenergie` : `access.log`, `error.log`, `php-error.log` et `mail.log` (statut de chaque envoi, sans le contenu ni l'adresse complète du client).
+- Les journaux d'accès sont aussi visibles avec `docker compose logs -f`.
+- Mise à jour du site : `git pull && docker compose up -d --build`.
+
 ## Où modifier quoi
 
 | Je veux changer…                                   | Fichier                                   |

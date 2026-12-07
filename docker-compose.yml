@@ -1,0 +1,21 @@
+# Conseil Énergie — site vitrine
+# Démarrage : cp .env.example .env  (puis remplir les accès SMTP)
+#             docker compose up -d --build
+services:
+  site:
+    build: .
+    image: conseilenergie-site:latest
+    container_name: conseilenergie-site
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      # Compteurs anti-abus du formulaire de contact
+      - site-data:/var/lib/conseilenergie
+      # Journaux Apache, PHP et envois d’e-mails (mail.log)
+      - site-logs:/var/log/conseilenergie
+
+volumes:
+  site-data:
+  site-logs:
