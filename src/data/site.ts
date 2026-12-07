@@ -35,7 +35,8 @@ export const site = {
    * Ils ne sont chargés qu'après accord du visiteur (bandeau cookies) et au défilement.
    */
   arturin: {
-    feed: '',
+    // Mur de publications (Facebook, Instagram, LinkedIn) de la page Actualités
+    feed: `<script type='text/javascript' src='https://app.arturin.com/social_widget.js?id=16274208&background_color=FFFFFF&nb_post=14'></script><div><div id='monsitemedia_social_wall'></div></div>`,
     latest: '',
   },
 } as const;

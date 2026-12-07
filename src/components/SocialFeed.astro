@@ -22,7 +22,16 @@ const firstSocial = site.socials[0];
 <div class:list={['feed', `feed--${mode}`]} data-feed data-embed={embed || undefined}>
   <div class="feed__fallback" data-feed-fallback>
     {
-      mode === 'grid' ? (
+      mode === 'grid' && embed ? (
+        <div class="feed-gate">
+          <p class="feed-gate__title">Nos dernières publications Facebook, Instagram et LinkedIn</p>
+          <p class="feed-gate__text">
+            Elles s’affichent avec un service externe (Arturin) qui peut déposer des cookies. Acceptez-le pour les
+            voir ici.
+          </p>
+          <button type="button" class="btn btn--sm" data-feed-accept>Afficher les publications</button>
+        </div>
+      ) : mode === 'grid' ? (
         <ul class="feed__grid">
           {list.map((p, i) => (
             <li class="feed-card" data-reveal style={`--reveal-i:${i % 3}`}>
@@ -61,7 +70,7 @@ const firstSocial = site.socials[0];
   </div>
   <div class="feed__live" data-feed-live hidden></div>
   {
-    embed && (
+    embed && mode !== 'grid' && (
       <p class="feed__consent" data-feed-consent hidden>
         Les publications en direct de nos réseaux s’affichent avec un service tiers.
         <button type="button" data-cookie-settings>Gérer les cookies</button>
@@ -111,12 +120,79 @@ const firstSocial = site.socials[0];
     .feed-latest { grid-template-columns: minmax(0, 0.62fr) 1fr; }
     .feed-latest__img { aspect-ratio: auto; min-height: 260px; }
   }
+  .feed-gate {
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    padding: clamp(32px, 6vw, 64px) 24px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    text-align: center;
+  }
+  .feed-gate__title { font-weight: 600; font-size: 1.0625rem; }
+  .feed-gate__text { max-width: 52ch; color: var(--muted); font-size: 0.9375rem; margin-bottom: 8px; }
+  .feed__live { min-height: 200px; }
   .feed__consent { margin-top: 16px; font-size: 0.8125rem; color: var(--muted); }
   .feed__consent button { padding: 0; border: 0; background: none; font: inherit; color: var(--green-ink); text-decoration: underline; cursor: pointer; }
 </style>
 
 <script>
-  import { onConsent, getConsent } from '../scripts/consent';
+  import { onConsent, getConsent, setConsent } from '../scripts/consent';
+
+  /**
+   * Exécute un code d'intégration après le chargement de la page.
+   * Les widgets comme Arturin utilisent document.write et attendent l'événement « load » :
+   * on intercepte les deux le temps de leur chargement.
+   */
+  function runEmbed(embed: string, target: HTMLElement) {
+    const loadCallbacks: EventListenerOrEventListenerObject[] = [];
+    const originalWrite = document.write;
+    const originalAdd = window.addEventListener;
+    const pending = new Set<HTMLScriptElement>();
+
+    const cloneScript = (old: HTMLScriptElement) => {
+      const s = document.createElement('script');
+      for (const { name, value } of Array.from(old.attributes)) s.setAttribute(name, value);
+      s.text = old.text;
+      if (s.src) {
+        pending.add(s);
+        const done = () => {
+          pending.delete(s);
+          if (pending.size === 0) finish();
+        };
+        s.addEventListener('load', done);
+        s.addEventListener('error', done);
+      }
+      return s;
+    };
+    const insert = (html: string, parent: HTMLElement) => {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      tpl.content.querySelectorAll('script').forEach((old) => old.replaceWith(cloneScript(old)));
+      parent.append(tpl.content);
+    };
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      document.write = originalWrite;
+      window.addEventListener = originalAdd;
+      const ev = new Event('load');
+      loadCallbacks.forEach((cb) => (typeof cb === 'function' ? cb.call(window, ev) : cb.handleEvent(ev)));
+    };
+
+    document.write = (...html: string[]) => insert(html.join(''), document.head);
+    window.addEventListener = function (this: Window, type: string, cb: any, opts?: any) {
+      if (type === 'load' && !finished) loadCallbacks.push(cb);
+      else originalAdd.call(this, type, cb, opts);
+    } as typeof window.addEventListener;
+
+    insert(embed, target);
+    if (pending.size === 0) finish();
+    window.setTimeout(finish, 15000); // sécurité : on rend la main quoi qu'il arrive
+  }
 
   document.querySelectorAll<HTMLElement>('[data-feed]').forEach((root) => {
     const embed = root.dataset.embed;
@@ -126,20 +202,18 @@ const firstSocial = site.socials[0];
     const consentNote = root.querySelector<HTMLElement>('[data-feed-consent]');
     if (!getConsent()?.social && consentNote) consentNote.hidden = false;
 
+    root.querySelector('[data-feed-accept]')?.addEventListener('click', () => {
+      setConsent({ social: true, maps: getConsent()?.maps ?? false });
+    });
+
+    let mounted = false;
     const mount = () => {
-      // Recrée les balises <script> du code d'intégration pour qu'elles s'exécutent.
-      const tpl = document.createElement('template');
-      tpl.innerHTML = embed;
-      tpl.content.querySelectorAll('script').forEach((old) => {
-        const s = document.createElement('script');
-        for (const { name, value } of Array.from(old.attributes)) s.setAttribute(name, value);
-        s.text = old.text;
-        old.replaceWith(s);
-      });
-      live.append(tpl.content);
+      if (mounted) return;
+      mounted = true;
       live.hidden = false;
       fallback.hidden = true;
       if (consentNote) consentNote.hidden = true;
+      runEmbed(embed, live);
     };
 
     onConsent('social', () => {
