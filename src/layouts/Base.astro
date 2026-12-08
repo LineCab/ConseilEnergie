@@ -1,0 +1,121 @@
+---
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-500.css';
+import '@fontsource/poppins/latin-600.css';
+import '../styles/global.css';
+import poppins400 from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
+import poppins600 from '@fontsource/poppins/files/poppins-latin-600-normal.woff2?url';
+import { getImage } from 'astro:assets';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DevisBanner from '../components/DevisBanner.astro';
+import ActionBar from '../components/ActionBar.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import { site } from '../data/site';
+import { photo } from '../data/photos';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Afficher la bannière « devis gratuit » avant le footer (par défaut : oui) */
+  devis?: boolean;
+  /** Équipement pré-sélectionné dans le formulaire depuis la bannière */
+  devisEquipement?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+const {
+  title,
+  description = site.description,
+  devis = true,
+  devisEquipement,
+  ogImage = 'split-escalier-pierre',
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title === site.name ? `${site.name} · Climatisation et pompes à chaleur à Montech` : `${title} · ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = await getImage({ src: photo(ogImage).src, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+const ogUrl = new URL(og.src, Astro.site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HVACBusiness',
+  name: site.name,
+  url: site.url,
+  telephone: '+33784166575',
+  email: site.email,
+  foundingDate: String(site.founded),
+  address: { '@type': 'PostalAddress', addressLocality: 'Montech', postalCode: '82700', addressCountry: 'FR' },
+  areaServed: site.area.map((c) => ({ '@type': 'City', name: c })),
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '08:00',
+      closes: '18:00',
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#F5F4EF" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <Header />
+    <main id="contenu">
+      <slot />
+      {devis && <DevisBanner equipement={devisEquipement} />}
+    </main>
+    <Footer />
+    <ActionBar />
+    <CookieBanner />
+
+    <script>
+      // Apparition douce des blocs au défilement
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const inView = (el: HTMLElement) => el.getBoundingClientRect().top < window.innerHeight;
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+        );
+        els.forEach((el) => (inView(el) ? el.classList.add('is-visible') : io.observe(el)));
+      } else {
+        els.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>

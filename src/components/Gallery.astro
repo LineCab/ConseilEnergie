@@ -1,0 +1,266 @@
+---
+/**
+ * Galerie de photos avec agrandissement (lightbox) et filtres optionnels.
+ * items : [{ photo: 'nom-de-photo', tags?: ['climatisation', …] }]
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { photo } from '../data/photos';
+
+interface Props {
+  items: { photo: string; tags?: string[] }[];
+  filters?: { value: string; label: string }[];
+  id?: string;
+  limit?: number;
+}
+const { items, filters, id = 'galerie', limit } = Astro.props;
+const list = items.map((i) => ({ ...photo(i.photo), tags: i.tags ?? [] }));
+---
+<div class="gallery" data-gallery id={id}>
+  {
+    filters && (
+      <div class="gallery__filters" role="group" aria-label="Filtrer les réalisations">
+        <button type="button" class="gallery__filter" aria-pressed="true" data-filter="tout">
+          Tout
+        </button>
+        {filters.map((f) => (
+          <button type="button" class="gallery__filter" aria-pressed="false" data-filter={f.value}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <ul class="gallery__grid">
+    {
+      list.map((p, i) => (
+        <li class="gallery__item" data-tags={p.tags.join(' ')} hidden={limit !== undefined && i >= limit ? true : undefined}>
+          <button type="button" class="gallery__btn" data-index={i} aria-label={`Agrandir : ${p.alt}`}>
+            <Image
+              src={p.src}
+              alt={p.alt}
+              widths={[360, 560, 800]}
+              sizes="(min-width: 1024px) 290px, (min-width: 640px) 45vw, 92vw"
+              loading="lazy"
+              class="gallery__img"
+            />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    limit !== undefined && list.length > limit && (
+      <div class="gallery__more">
+        <button type="button" class="btn btn--secondary" data-more>
+          Voir plus de réalisations <Icon name="arrow-down" size={16} />
+        </button>
+      </div>
+    )
+  }
+
+  <dialog class="lightbox" aria-label="Photo agrandie">
+    <figure>
+      <img alt="" />
+      <figcaption></figcaption>
+    </figure>
+    <button type="button" class="lightbox__close" data-close aria-label="Fermer"><Icon name="close" size={22} /></button>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" data-prev aria-label="Photo précédente">
+      <Icon name="arrow-right" size={22} />
+    </button>
+    <button type="button" class="lightbox__nav lightbox__nav--next" data-next aria-label="Photo suivante">
+      <Icon name="arrow-right" size={22} />
+    </button>
+  </dialog>
+  <template data-full>
+    {list.map((p) => <span data-src={p.src.src} data-w={p.src.width} data-h={p.src.height} data-alt={p.alt} />)}
+  </template>
+</div>
+
+<style>
+  .gallery__filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .gallery__filter {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: var(--white);
+    font: 500 0.875rem/1 var(--font);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
+  }
+  .gallery__filter:active { transform: scale(0.97); }
+  .gallery__filter[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+  @media (hover: hover) and (pointer: fine) {
+    .gallery__filter[aria-pressed='false']:hover { border-color: var(--ink); }
+  }
+  .gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .gallery__grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  }
+  .gallery__item[hidden] { display: none; }
+  .gallery__btn {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--paper-2);
+    cursor: zoom-in;
+  }
+  .gallery__btn :global(.gallery__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .gallery__btn:hover :global(.gallery__img) { transform: scale(1.04); }
+  }
+  .gallery__more { display: flex; justify-content: center; margin-top: 32px; }
+
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(20 20 20 / 0.94);
+    color: var(--white);
+  }
+  .lightbox::backdrop { background: transparent; }
+  .lightbox[open] { display: grid; place-items: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open] { animation: lb-in 0.2s var(--ease-out); }
+  }
+  @keyframes lb-in {
+    from { opacity: 0; }
+  }
+  .lightbox figure { margin: 0; display: grid; gap: 12px; justify-items: center; padding: 64px 16px; }
+  .lightbox img {
+    max-width: min(1200px, 92vw);
+    max-height: calc(100dvh - 160px);
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+  .lightbox figcaption { font-size: 0.875rem; color: #cfcfc8; text-align: center; max-width: 60ch; }
+  .lightbox button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: var(--white);
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
+  }
+  .lightbox button:active { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .lightbox button:hover { background: rgb(255 255 255 / 0.22); }
+  }
+  .lightbox__close { top: 16px; right: 16px; }
+  .lightbox__nav { top: 50%; margin-top: -24px; }
+  .lightbox__nav--prev { left: 16px; }
+  .lightbox__nav--prev :global(svg) { transform: rotate(180deg); }
+  .lightbox__nav--next { right: 16px; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const items = Array.from(root.querySelectorAll<HTMLLIElement>('.gallery__item'));
+    const tpl = root.querySelector<HTMLTemplateElement>('template[data-full]')!;
+    const full = Array.from(tpl.content.querySelectorAll<HTMLElement>('span')).map((s) => ({
+      src: s.dataset.src!,
+      w: s.dataset.w!,
+      h: s.dataset.h!,
+      alt: s.dataset.alt ?? '',
+    }));
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    const img = dialog.querySelector('img')!;
+    const cap = dialog.querySelector('figcaption')!;
+    const moreBtn = root.querySelector<HTMLButtonElement>('[data-more]');
+    let current = 0;
+    let expanded = !moreBtn;
+    const limit = items.filter((li) => !li.hidden).length;
+
+    const visible = () => items.filter((li) => !li.hidden).map((li) => Number(li.querySelector('button')!.dataset.index));
+
+    const show = (i: number) => {
+      current = i;
+      const f = full[i];
+      img.src = f.src;
+      img.width = Number(f.w);
+      img.height = Number(f.h);
+      img.alt = f.alt;
+      cap.textContent = f.alt;
+    };
+    const step = (dir: 1 | -1) => {
+      const v = visible();
+      const pos = v.indexOf(current);
+      show(v[(pos + dir + v.length) % v.length]);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('.gallery__btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        show(Number(b.dataset.index));
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-prev]')!.addEventListener('click', () => step(-1));
+    dialog.querySelector('[data-next]')!.addEventListener('click', () => step(1));
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+    // Glisser pour changer de photo sur mobile
+    let x0: number | null = null;
+    dialog.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    dialog.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+      x0 = null;
+    });
+
+    // Filtres
+    let filter = 'tout';
+    const apply = () => {
+      let shown = 0;
+      items.forEach((li) => {
+        const match = filter === 'tout' || (li.dataset.tags ?? '').split(' ').includes(filter);
+        const within = expanded || filter !== 'tout' || shown < limit;
+        li.hidden = !(match && within);
+        if (!li.hidden) shown++;
+      });
+      if (moreBtn) moreBtn.parentElement!.hidden = expanded || filter !== 'tout';
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) =>
+      b.addEventListener('click', () => {
+        filter = b.dataset.filter!;
+        root.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        apply();
+      }),
+    );
+    moreBtn?.addEventListener('click', () => {
+      expanded = true;
+      apply();
+    });
+  });
+</script>

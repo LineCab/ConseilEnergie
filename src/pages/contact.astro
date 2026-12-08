@@ -1,0 +1,369 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const typesProjet = [
+  'Installation dans le neuf',
+  'Installation en rénovation',
+  'Entretien',
+  'Dépannage d’une installation existante',
+];
+const equipements = [
+  'Climatisation réversible',
+  'Pompe à chaleur',
+  'Ballon thermodynamique',
+  'Panneaux photovoltaïques',
+  'Panneaux / kits solaires',
+  'Borne de recharge',
+  'Adoucisseur',
+  'VMC',
+  'Froid / ventilation pro',
+  'Je ne sais pas encore',
+];
+const echeances = ['Dès que possible', 'Dans les 3 prochains mois', 'Dans les 6 prochains mois', 'Plus tard, je me renseigne'];
+const mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Conseil Énergie Montech');
+---
+<Base
+  title="Contact et devis gratuit"
+  description="Demandez votre devis gratuit à Conseil Énergie : climatisation, pompe à chaleur, eau chaude, solaire. Réponse du lundi au vendredi, de 8h à 18h."
+  devis={false}
+>
+  <section class="contact">
+    <div class="container contact__grid">
+      <div class="contact__main">
+        <h1>Parlons de votre projet</h1>
+        <p class="lead">
+          Le devis est gratuit. Remplissez le formulaire, nous vous recontactons pour en discuter et, si besoin, fixer une
+          visite.
+        </p>
+
+        <div class="form-card card">
+          <form class="form" action="/contact.php" method="post" novalidate data-contact-form>
+            <div class="form__row">
+              <div class="field">
+                <label for="nom">Nom <span aria-hidden="true">*</span></label>
+                <input id="nom" name="nom" type="text" autocomplete="family-name" required maxlength="80" placeholder="Dupont" />
+              </div>
+              <div class="field">
+                <label for="prenom">Prénom <span aria-hidden="true">*</span></label>
+                <input id="prenom" name="prenom" type="text" autocomplete="given-name" required maxlength="80" placeholder="Marie" />
+              </div>
+            </div>
+            <div class="form__row">
+              <div class="field">
+                <label for="email">E-mail <span aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="marie.dupont@mail.fr" />
+              </div>
+              <div class="field">
+                <label for="telephone">Téléphone <span aria-hidden="true">*</span></label>
+                <input id="telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" pattern="[0-9 +().-]{10,}" placeholder="06 00 00 00 00" />
+              </div>
+            </div>
+            <div class="form__row">
+              <div class="field">
+                <label for="type_projet">Type de projet <span aria-hidden="true">*</span></label>
+                <select id="type_projet" name="type_projet" required>
+                  <option value="" disabled selected>Choisir…</option>
+                  {typesProjet.map((t) => <option>{t}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="equipement">Équipement concerné <span aria-hidden="true">*</span></label>
+                <select id="equipement" name="equipement" required>
+                  <option value="" disabled selected>Choisir…</option>
+                  {equipements.map((t) => <option>{t}</option>)}
+                </select>
+              </div>
+            </div>
+            <div class="form__row">
+              <div class="field">
+                <label for="code_postal">Code postal <span aria-hidden="true">*</span></label>
+                <input id="code_postal" name="code_postal" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" placeholder="82700" />
+              </div>
+              <div class="field">
+                <label for="echeance">Échéance du projet</label>
+                <select id="echeance" name="echeance">
+                  <option value="">Choisir…</option>
+                  {echeances.map((t) => <option>{t}</option>)}
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="message">Votre message</label>
+              <textarea id="message" name="message" rows="5" maxlength="4000" placeholder="Décrivez votre logement ou votre local, les pièces concernées, vos attentes…"></textarea>
+            </div>
+
+            <!-- Anti-spam : champ invisible que seuls les robots remplissent, et horodatage -->
+            <div class="hp" aria-hidden="true">
+              <label for="site_web">Ne pas remplir</label>
+              <input id="site_web" name="site_web" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" name="t" value="" data-ts />
+
+            <label class="consent">
+              <input type="checkbox" name="consentement" value="1" required />
+              <span>
+                J’accepte que mes informations soient utilisées pour me recontacter au sujet de ma demande. Voir la{' '}
+                <a href="/confidentialite/">politique de confidentialité</a>.
+              </span>
+            </label>
+
+            <p class="form__error" role="alert" data-form-error hidden></p>
+
+            <div class="form__submit">
+              <button class="btn" type="submit" data-submit>
+                <span data-label>Envoyer ma demande</span> <Icon name="arrow-right" size={16} class="arrow" />
+              </button>
+              <p class="form__note">Les champs marqués * sont obligatoires. Vous recevez un accusé de réception par e-mail.</p>
+            </div>
+          </form>
+
+          <div class="sent" data-sent hidden tabindex="-1">
+            <span class="sent__icon" aria-hidden="true"><Icon name="check" size={28} strokeWidth={2.5} /></span>
+            <h2>Merci, votre demande est bien partie.</h2>
+            <p>
+              Un e-mail de confirmation vient de vous être envoyé. Nous vous recontactons du lundi au vendredi, entre 8h
+              et 18h. Besoin urgent ? Appelez le <a href={site.phoneHref}>{site.phone}</a>.
+            </p>
+            <a class="btn btn--secondary" href="/">Retour à l’accueil <Icon name="arrow-right" size={16} class="arrow" /></a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="contact__side" aria-label="Coordonnées">
+        <div class="call">
+          <p class="call__label">Nous appeler</p>
+          <a class="call__phone" href={site.phoneHref}>{site.phone}</a>
+          <p class="call__hours">{site.hours}</p>
+          <dl class="call__list">
+            <div>
+              <dt>E-mail</dt>
+              <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+            </div>
+            <div>
+              <dt>Siège</dt>
+              <dd>Montech (82700)</dd>
+            </div>
+            <div>
+              <dt>{site.depot.label}</dt>
+              <dd>{site.depot.address}</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="map" data-map data-src={site.mapEmbedUrl || undefined}>
+          <div class="map__placeholder" data-map-placeholder>
+            <span class="map__pin" aria-hidden="true"></span>
+            <p>Montech, Montauban et Toulouse</p>
+            {
+              site.mapEmbedUrl ? (
+                <button type="button" class="btn btn--secondary btn--sm" data-map-load>
+                  Afficher la carte Google Maps
+                </button>
+              ) : null
+            }
+            <a href={mapsLink} target="_blank" rel="noopener" class="map__link">Ouvrir dans Google Maps</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { padding: clamp(40px, 6vw, 72px) 0 clamp(64px, 8vw, 120px); }
+  .contact__grid { display: grid; gap: 32px; }
+  @media (min-width: 1024px) {
+    .contact__grid { grid-template-columns: minmax(0, 724fr) minmax(0, 420fr); gap: 56px; align-items: start; }
+  }
+  .contact__main { display: grid; gap: 20px; }
+  .contact__main .lead { max-width: 52ch; margin-bottom: 12px; }
+
+  .form-card { padding: clamp(20px, 4vw, 40px); }
+  .form { display: grid; gap: 18px; }
+  .form__row { display: grid; gap: 18px; }
+  @media (min-width: 640px) {
+    .form__row { grid-template-columns: 1fr 1fr; gap: 16px; }
+  }
+  .field { display: grid; gap: 8px; }
+  .field label { font-size: 0.875rem; font-weight: 500; color: var(--ink); }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 1px solid #d5d3ca;
+    border-radius: 12px;
+    background: var(--white);
+    font: 400 1rem/1.4 var(--font);
+    color: var(--ink);
+    transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  }
+  .field textarea { resize: vertical; min-height: 130px; }
+  .field select {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23373737' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+  }
+  .field select:invalid { color: #8a8a84; }
+  .field ::placeholder { color: #9a9a93; }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgb(92 182 80 / 0.25); }
+  .field.has-error input,
+  .field.has-error select { border-color: #c2410c; }
+  .field__msg { font-size: 0.8125rem; color: #b33a0a; }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 0.8125rem; color: var(--muted); cursor: pointer; }
+  .consent input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--green); }
+  .consent a { color: var(--green-ink); }
+  .consent.has-error { color: #b33a0a; }
+
+  .form__error { padding: 12px 16px; border-radius: 12px; background: #fdecea; color: #8a2a0a; font-size: 0.875rem; }
+  .form__submit { display: grid; gap: 12px; justify-items: start; margin-top: 4px; }
+  .form__note { font-size: 0.75rem; color: var(--muted); }
+  [data-submit][aria-busy='true'] { opacity: 0.7; pointer-events: none; }
+
+  .sent { display: grid; gap: 16px; justify-items: start; outline: none; }
+  .sent[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sent:not([hidden]) { animation: sent-in 0.4s var(--ease-out); }
+  }
+  @keyframes sent-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  .sent__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--green); color: var(--ink); }
+  .sent h2 { font-size: 1.5rem; }
+  .sent p { color: var(--muted); max-width: 52ch; }
+  .sent a:not(.btn) { color: var(--green-ink); font-weight: 600; white-space: nowrap; }
+
+  .contact__side { display: grid; gap: 16px; }
+  @media (min-width: 1024px) {
+    .contact__side { position: sticky; top: calc(var(--header-h) + 24px); margin-top: 152px; }
+  }
+  .call { padding: 28px; border-radius: var(--radius-lg); background: var(--dark); color: #c9c9c2; }
+  .call__label { font-size: 0.875rem; }
+  .call__phone { display: block; margin: 8px 0 12px; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); font-weight: 600; letter-spacing: -0.01em; color: var(--white); text-decoration: none; font-variant-numeric: tabular-nums; }
+  .call__hours { color: var(--green); font-size: 0.9375rem; padding-bottom: 20px; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .call__list { display: grid; gap: 16px; margin: 20px 0 0; }
+  .call__list dt { font-size: 0.75rem; }
+  .call__list dd { margin: 2px 0 0; color: var(--white); font-weight: 500; }
+  .call__list a { color: inherit; text-decoration: none; }
+
+  .map { overflow: hidden; border-radius: var(--radius-lg); background: #e4e6df; min-height: 260px; display: grid; }
+  .map iframe { width: 100%; height: 100%; min-height: 300px; border: 0; }
+  .map__placeholder { display: grid; place-items: center; align-content: center; gap: 12px; padding: 32px; text-align: center; font-size: 0.875rem; color: var(--ink); }
+  .map__pin { width: 22px; height: 22px; border-radius: 50%; background: var(--green); border: 4px solid var(--ink); }
+  .map__link { font-size: 0.8125rem; color: var(--green-ink); }
+</style>
+
+<script>
+  import { onConsent } from '../scripts/consent';
+
+  // Pré-sélection de l'équipement depuis l'URL (?equipement=…)
+  const params = new URLSearchParams(location.search);
+  const eq = params.get('equipement');
+  const eqSelect = document.querySelector<HTMLSelectElement>('#equipement');
+  if (eq && eqSelect && Array.from(eqSelect.options).some((o) => o.value === eq)) eqSelect.value = eq;
+
+  // Carte Google Maps : chargée seulement avec accord (bandeau cookies ou clic)
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  if (map?.dataset.src) {
+    const load = () => {
+      if (map.querySelector('iframe')) return;
+      const f = document.createElement('iframe');
+      f.src = map.dataset.src!;
+      f.loading = 'lazy';
+      f.title = 'Carte : Conseil Énergie';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      map.querySelector('[data-map-placeholder]')?.remove();
+      map.append(f);
+    };
+    onConsent('maps', load);
+    map.querySelector('[data-map-load]')?.addEventListener('click', load);
+  }
+
+  // Formulaire : validation douce et envoi sans rechargement
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const ts = form.querySelector<HTMLInputElement>('[data-ts]')!;
+    ts.value = String(Math.floor(Date.now() / 1000));
+    const errorBox = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const label = submit.querySelector<HTMLElement>('[data-label]')!;
+    const sent = document.querySelector<HTMLElement>('[data-sent]')!;
+
+    const messages: Record<string, string> = {
+      valueMissing: 'Ce champ est obligatoire.',
+      typeMismatch: 'Vérifiez le format.',
+      patternMismatch: 'Vérifiez le format.',
+    };
+    const showFieldError = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      const wrap = el.closest('.field, .consent');
+      if (!wrap) return;
+      wrap.querySelector('.field__msg')?.remove();
+      const ok = el.validity.valid;
+      wrap.classList.toggle('has-error', !ok);
+      el.setAttribute('aria-invalid', String(!ok));
+      if (!ok && wrap.classList.contains('field')) {
+        const key = (Object.keys(messages) as (keyof ValidityState)[]).find((k) => el.validity[k]);
+        const msg = document.createElement('p');
+        msg.className = 'field__msg';
+        msg.id = `${el.id}-err`;
+        msg.textContent = key ? messages[key as string] : 'Valeur incorrecte.';
+        el.setAttribute('aria-describedby', msg.id);
+        wrap.append(msg);
+      }
+    };
+    form.querySelectorAll<HTMLInputElement>('input, select, textarea').forEach((el) => {
+      el.addEventListener('blur', () => {
+        if (el.closest('.field, .consent')?.classList.contains('has-error') || el.value) showFieldError(el);
+      });
+      el.addEventListener('change', () => {
+        if (el.closest('.field, .consent')?.classList.contains('has-error')) showFieldError(el);
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.hidden = true;
+      const fields = Array.from(form.querySelectorAll<HTMLInputElement>('input:not([type=hidden]):not(#site_web), select, textarea'));
+      fields.forEach(showFieldError);
+      const firstInvalid = fields.find((f) => !f.validity.valid);
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+      submit.setAttribute('aria-busy', 'true');
+      label.textContent = 'Envoi en cours…';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(() => ({ ok: false }));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Erreur');
+        form.hidden = true;
+        sent.hidden = false;
+        sent.focus();
+        sent.scrollIntoView({ block: 'center' });
+      } catch (err) {
+        errorBox.textContent =
+          err instanceof Error && err.message !== 'Erreur' && err.message !== 'Failed to fetch'
+            ? err.message
+            : 'L’envoi n’a pas fonctionné. Réessayez dans un instant, ou appelez-nous au 07 84 16 65 75.';
+        errorBox.hidden = false;
+      } finally {
+        submit.removeAttribute('aria-busy');
+        label.textContent = 'Envoyer ma demande';
+      }
+    });
+  }
+</script>

@@ -1,0 +1,281 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import RingMotif from '../../components/RingMotif.astro';
+import Gallery from '../../components/Gallery.astro';
+import { activites, type Activite } from '../../data/activites';
+import { photo } from '../../data/photos';
+
+export function getStaticPaths() {
+  return activites.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props as { a: Activite };
+const devisHref = `/contact/?equipement=${encodeURIComponent(a.formValue)}`;
+const [heroMain, ...heroSide] = a.heroPhotos;
+const faqLd = a.faq.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: a.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }
+  : null;
+---
+<Base title={a.title} description={`${a.summary} Conseil Énergie, installateur RGE à Montech, Montauban et Toulouse. Devis gratuit.`} devisEquipement={a.formValue} ogImage={heroMain}>
+  {faqLd && <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />}
+
+  <section class="hero">
+    <div class:list={['container', 'hero__grid', { 'hero__grid--solo': !heroMain }]}>
+      <div class="hero__text">
+        <nav aria-label="Fil d’Ariane" class="crumbs">
+          <ol>
+            <li><a href="/activites/">Activités</a></li>
+            <li aria-current="page">{a.label}</li>
+          </ol>
+        </nav>
+        <h1>{a.title}</h1>
+        <p class="lead">{a.intro}</p>
+        <a class="btn" href={devisHref}>Mon devis gratuit <Icon name="arrow-right" size={16} class="arrow" /></a>
+      </div>
+      {
+        heroMain ? (
+          <div class:list={['hero__photos', `hero__photos--${a.heroPhotos.length}`]}>
+            <div class="photo hero__main">
+              <Image src={photo(heroMain).src} alt={photo(heroMain).alt} widths={[480, 720, 960]} sizes="(min-width: 1024px) 330px, 92vw" loading="eager" fetchpriority="high" />
+            </div>
+            {heroSide.map((p) => (
+              <div class="photo hero__side">
+                <Image src={photo(p).src} alt={photo(p).alt} widths={[320, 480]} sizes="(min-width: 1024px) 190px, 45vw" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="hero__motif" aria-hidden="true">
+            <RingMotif />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="variants-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="variants-title">{a.variantsTitle}</h2>
+      </div>
+      <ul class:list={['variants', `variants--${Math.min(a.variants.length, 4)}`]}>
+        {
+          a.variants.map((v, i) => (
+            <li class="variant" id={v.id} data-reveal style={`--reveal-i:${i}`}>
+              {v.photo ? (
+                <div class="photo variant__img">
+                  <Image src={photo(v.photo).src} alt={photo(v.photo).alt} widths={[320, 520]} sizes="(min-width: 1024px) 290px, 92vw" />
+                </div>
+              ) : (
+                <div class="variant__img variant__img--empty" aria-hidden="true">
+                  <RingMotif />
+                </div>
+              )}
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    a.brands && (
+      <section class="section brands" aria-labelledby="brands-title">
+        <div class="container brands__grid">
+          <div class="brands__intro">
+            <h2 id="brands-title">Ce que nous installons</h2>
+            {a.brandsIntro && <p class="lead">{a.brandsIntro}</p>}
+          </div>
+          {a.brands.map((b) => (
+            <div class="brand card" data-reveal>
+              <h3>{b.name}</h3>
+              <ul>
+                {b.items.map((it) => (
+                  <li>
+                    {it} <Icon name="arrow-right" size={14} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--dark steps" aria-labelledby="steps-title">
+    <RingMotif class="steps__motif" />
+    <div class="container steps__grid">
+      <div class="steps__intro">
+        <h2 id="steps-title">{a.stepsTitle}</h2>
+        <p class="lead">De la visite à l’entretien, c’est la même équipe qui s’occupe de vous.</p>
+        {
+          a.stepsPhoto && (
+            <div class="photo steps__photo">
+              <Image src={photo(a.stepsPhoto).src} alt={photo(a.stepsPhoto).alt} widths={[400, 640]} sizes="(min-width: 1024px) 420px, 92vw" />
+            </div>
+          )
+        }
+      </div>
+      <ol class="steps__list">
+        {
+          a.steps.map((s, i) => (
+            <li data-reveal style={`--reveal-i:${i}`}>
+              <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {
+    a.gallery.length > 0 && (
+      <section class="section" aria-labelledby="gallery-title">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="gallery-title">{a.galleryTitle}</h2>
+          </div>
+          <Gallery items={a.gallery.map((p) => ({ photo: p }))} id={`galerie-${a.slug}`} />
+        </div>
+      </section>
+    )
+  }
+
+  <section class:list={['section', 'aides', { 'aides--white': a.gallery.length === 0 }]} aria-label="Aides, garanties et questions">
+    <div class="container aides__grid">
+      <div class="aides__box">
+        <h2>Aides et garanties</h2>
+        <p>{a.aides}</p>
+      </div>
+      {
+        a.faq.length > 0 && (
+          <div class="faq">
+            <h2>Questions fréquentes</h2>
+            {a.faq.map((f) => (
+              <details class="faq__item">
+                <summary>
+                  {f.q} <Icon name="plus" size={18} />
+                </summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: clamp(32px, 5vw, 64px) 0 clamp(48px, 6vw, 88px); }
+  .hero__grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 1024px) {
+    .hero__grid { grid-template-columns: 520fr 532fr; gap: 120px; }
+  }
+  .hero__text { display: grid; gap: 22px; justify-items: start; }
+  .crumbs ol { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--muted); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  .crumbs a { color: inherit; text-decoration: none; }
+  .crumbs a:hover { color: var(--green-ink); }
+  .hero h1 { max-width: 14ch; }
+  .hero__photos { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; height: clamp(300px, 40vw, 484px); }
+  .hero__main { grid-row: 1 / span 2; }
+  .hero__photos--1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .hero__photos--2 { grid-template-rows: 1fr; grid-template-columns: 1fr 1fr; }
+  .hero__photos--2 .hero__main { grid-row: auto; }
+  .hero__photos .photo { border-radius: var(--radius); }
+  .hero__motif { display: none; }
+  @media (min-width: 1024px) {
+    .hero__motif { display: grid; place-items: center; height: 380px; border-radius: var(--radius-lg); background: var(--green-soft); }
+    .hero__motif :global(svg) { position: static; width: 220px; opacity: 0.5; }
+  }
+
+  .variants { display: grid; gap: 32px 24px; }
+  @media (min-width: 640px) {
+    .variants { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .variants--3 { grid-template-columns: repeat(3, 1fr); }
+    .variants--4 { grid-template-columns: repeat(4, 1fr); }
+  }
+  .variant { display: grid; gap: 10px; align-content: start; }
+  .variant__img { aspect-ratio: 290 / 205; border-radius: var(--radius); margin-bottom: 8px; }
+  .variant__img--empty { display: grid; place-items: center; background: var(--green-soft); }
+  .variant__img--empty :global(svg) { position: static; width: 72px; opacity: 0.45; }
+  .variant h3 { font-size: 1.0625rem; }
+  .variant p { font-size: 0.875rem; color: var(--muted); }
+
+  .brands__grid { display: grid; gap: 20px; }
+  @media (min-width: 1024px) {
+    .brands__grid { grid-template-columns: 400px 1fr 1fr; gap: 24px; align-items: start; }
+  }
+  .brands__intro { display: grid; gap: 16px; padding-right: 24px; margin-bottom: 12px; }
+  .brand { padding: 28px; }
+  .brand h3 { margin-bottom: 16px; }
+  .brand li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+  }
+  .brand li :global(svg) { color: var(--green); flex: none; }
+
+  .steps :global(.steps__motif) { width: 520px; right: -200px; bottom: -160px; }
+  .steps__grid { position: relative; display: grid; gap: 48px; }
+  @media (min-width: 1024px) {
+    .steps__grid { grid-template-columns: 420px 1fr; gap: 80px; }
+  }
+  .steps__intro { display: grid; gap: 20px; align-content: start; }
+  .steps__photo { aspect-ratio: 420 / 300; margin-top: 12px; }
+  .steps__list { margin: 0; padding: 0; list-style: none; }
+  .steps__list li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 22px 0; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .steps__list li:first-child { padding-top: 0; }
+  .steps__num { font-size: 0.75rem; font-weight: 600; color: var(--green); padding-top: 4px; font-variant-numeric: tabular-nums; }
+  .steps__list h3 { font-size: 1.0625rem; margin-bottom: 6px; }
+  .steps__list p { font-size: 0.875rem; }
+
+  .aides--white { background: var(--white); }
+  .aides__grid { display: grid; gap: 32px; }
+  @media (min-width: 1024px) {
+    .aides__grid { grid-template-columns: 460px 1fr; gap: 24px; align-items: start; }
+  }
+  .aides__box { display: grid; gap: 16px; padding: clamp(24px, 3vw, 36px); border-radius: var(--radius-lg); background: var(--green-soft); }
+  .aides__box h2, .faq h2 { font-size: 1.375rem; }
+  .aides__box p { font-size: 0.9375rem; }
+  .faq { display: grid; align-content: start; }
+  @media (min-width: 1024px) {
+    .faq { padding-left: 24px; }
+  }
+  .faq h2 { margin-bottom: 12px; }
+  .faq__item { border-bottom: 1px solid var(--line); }
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__item summary :global(svg) { flex: none; color: var(--muted); transition: transform 0.2s var(--ease-out); }
+  .faq__item[open] summary :global(svg) { transform: rotate(45deg); }
+  .faq__item p { padding: 0 32px 20px 0; font-size: 0.9375rem; color: var(--muted); }
+</style>

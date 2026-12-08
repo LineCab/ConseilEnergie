@@ -1,0 +1,573 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import RingMotif from '../components/RingMotif.astro';
+import Gallery from '../components/Gallery.astro';
+import SocialFeed from '../components/SocialFeed.astro';
+import { photo } from '../data/photos';
+import { site } from '../data/site';
+
+const besoins = [
+  { q: 'Rafraîchir et chauffer une pièce', a: 'Climatisation réversible', href: '/activites/climatisation/' },
+  { q: 'Chauffer toute la maison', a: 'Pompe à chaleur', href: '/activites/pompes-a-chaleur/' },
+  { q: 'Produire l’eau chaude', a: 'Ballon thermodynamique', href: '/activites/eau-chaude/' },
+  { q: 'Produire mon électricité', a: 'Panneaux photovoltaïques', href: '/activites/photovoltaique-solaire/' },
+  { q: 'Équiper un local pro', a: 'Froid et ventilation', href: '/activites/professionnels/' },
+];
+
+const equipements = [
+  {
+    title: 'Climatisation réversible',
+    text: 'Fraîcheur l’été, chauffage d’appoint l’hiver. Murale, console, gainable ou multi-split : l’unité est choisie selon la pièce, le bruit et la discrétion souhaitée.',
+    photo: 'split-noir-mat-frouzins',
+    href: '/activites/climatisation/',
+    wide: true,
+  },
+  {
+    title: 'Pompe à chaleur air / eau',
+    text: 'Elle remplace une chaudière fioul ou gaz et alimente vos radiateurs ou votre plancher chauffant.',
+    photo: 'pac-groupes-facade',
+    href: '/activites/pompes-a-chaleur/',
+  },
+  {
+    title: 'Ballon thermodynamique',
+    text: 'Il chauffe l’eau sanitaire grâce aux calories de l’air : la solution pour remplacer un cumulus électrique.',
+    photo: 'pac-ecodan-ballon',
+    href: '/activites/eau-chaude/',
+  },
+  {
+    title: 'Panneaux photovoltaïques',
+    text: 'Produisez une partie de votre électricité et consommez-la chez vous. Nous étudions votre toiture et vos usages avant de dimensionner l’installation.',
+    photo: 'photovoltaique-toiture-1',
+    href: '/activites/photovoltaique-solaire/',
+    wide: true,
+  },
+];
+
+const etAussi = [
+  { label: 'Panneaux et kits solaires', href: '/activites/photovoltaique-solaire/' },
+  { label: 'Bornes de recharge', href: '/activites/bornes-adoucisseurs-vmc/#bornes' },
+  { label: 'Adoucisseurs d’eau', href: '/activites/bornes-adoucisseurs-vmc/#adoucisseurs' },
+  { label: 'VMC', href: '/activites/bornes-adoucisseurs-vmc/#vmc' },
+  { label: 'Entretien et dépannage', href: '/activites/entretien-depannage/' },
+];
+
+const etapes = [
+  { t: 'Rendez-vous technique', d: 'Nous venons voir votre logement ou votre local.' },
+  { t: 'Votre besoin', d: 'Usages, pièces, budget, attentes : on fait le point ensemble.' },
+  { t: 'Le bon produit', d: 'Nous étudions l’équipement adapté, sans surdimensionner.' },
+  { t: 'Proposition', d: 'Un devis gratuit et détaillé, avec la mise en œuvre prévue.' },
+  { t: 'Validation', d: 'Vous décidez à votre rythme ; nous répondons à vos questions.' },
+  { t: 'Installation', d: 'Planification, pose et mise en service par notre équipe.' },
+  { t: 'Aides', d: 'Facturation et déblocage des aides MaPrimeRénov’ et CEE.' },
+  { t: 'Suivi', d: 'Entretien et dépannage : nous restons votre interlocuteur.' },
+];
+
+const engagements = [
+  { t: 'RGE · QualiPAC', d: 'Bénéficiez de MaPrimeRénov’ et des CEE selon votre éligibilité.' },
+  { t: 'Garantie décennale et responsabilité civile', d: 'Vos travaux sont couverts.' },
+  { t: 'Matériel garanti 5 ans', d: 'Sur la quasi-totalité des équipements posés.' },
+  { t: 'Devis gratuit', d: 'Toujours, et sans engagement.' },
+  { t: 'Entretien, dépannage, SAV', d: 'Nous suivons nos installations dans la durée.' },
+];
+
+const marques = [
+  { name: 'Mitsubishi Electric', d: 'Climatisation · PAC air/eau Ecodan' },
+  { name: 'Heiwa', d: 'Climatisation murale et multi-split' },
+  { name: 'Atlantic', d: 'PAC Alféa · ballons Calypso, Explorer' },
+];
+
+const realisations = [
+  { photo: 'split-escalier-pierre', tags: ['climatisation'] },
+  { photo: 'cache-groupe-balcon', tags: ['climatisation'] },
+  { photo: 'photovoltaique-toiture-2', tags: ['photovoltaique'] },
+  { photo: 'split-salon-canape', tags: ['climatisation'] },
+  { photo: 'pac-ecodan-ballon', tags: ['pac', 'eau-chaude'] },
+  { photo: 'pro-groupes-toiture', tags: ['pro'] },
+  { photo: 'console-bureau', tags: ['climatisation'] },
+  { photo: 'pac-groupes-facade', tags: ['pac'] },
+  { photo: 'split-noir-cuisine', tags: ['climatisation'] },
+  { photo: 'pro-gaines-ventilation-2', tags: ['pro'] },
+  { photo: 'photovoltaique-toiture-1', tags: ['photovoltaique'] },
+  { photo: 'console-chambre', tags: ['climatisation'] },
+  { photo: 'groupe-exterieur-auvent', tags: ['pac'] },
+  { photo: 'pro-local-climatise', tags: ['pro'] },
+  { photo: 'split-salon-tv', tags: ['climatisation'] },
+  { photo: 'gainable-combles', tags: ['climatisation'] },
+];
+const filtres = [
+  { value: 'climatisation', label: 'Climatisation' },
+  { value: 'pac', label: 'Pompe à chaleur' },
+  { value: 'eau-chaude', label: 'Eau chaude' },
+  { value: 'photovoltaique', label: 'Photovoltaïque' },
+  { value: 'pro', label: 'Professionnels' },
+];
+
+const heroMain = photo('split-escalier-pierre');
+const heroSmall = photo('installation-groupe-toiture');
+---
+<Base title={site.name}>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1>Votre confort toute l’année, installé près de chez vous.</h1>
+        <p class="lead">
+          Climatisation, pompes à chaleur, ballons thermodynamiques et panneaux photovoltaïques pour les particuliers et
+          les professionnels de Montech, Montauban et Toulouse.
+        </p>
+        <div class="hero__ctas">
+          <a class="btn" href="/contact/">Demander un devis gratuit <Icon name="arrow-right" size={16} class="arrow" /></a>
+          <a class="btn btn--secondary" href="#realisations">Voir nos réalisations <Icon name="arrow-right" size={16} class="arrow" /></a>
+        </div>
+        <ul class="checks hero__checks">
+          <li><Icon name="check-circle" size={18} />Devis toujours gratuit, sans engagement</li>
+          <li><Icon name="check-circle" size={18} />Installateur RGE QualiPAC : MaPrimeRénov’ et CEE</li>
+          <li><Icon name="check-circle" size={18} />Entretien et dépannage après la pose</li>
+        </ul>
+      </div>
+      <div class="hero__media">
+        <div class="photo hero__main">
+          <Image src={heroMain.src} alt={heroMain.alt} widths={[480, 720, 1000]} sizes="(min-width: 1024px) 520px, 92vw" loading="eager" fetchpriority="high" />
+        </div>
+        <div class="photo hero__small">
+          <Image src={heroSmall.src} alt={heroSmall.alt} widths={[320, 480]} sizes="(min-width: 1024px) 240px, 40vw" />
+        </div>
+        <p class="hero__badge"><span class="hero__badge-dot" aria-hidden="true"></span>Matériels garantis 5 ans</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sélecteur de besoin -->
+  <section class="besoin" aria-labelledby="besoin-title">
+    <div class="container">
+      <h2 id="besoin-title" class="besoin__title">Que souhaitez-vous faire ?</h2>
+      <ul class="besoin__list">
+        {
+          besoins.map((b, i) => (
+            <li>
+              <a href={b.href} class:list={['besoin__item', { 'is-first': i === 0 }]}>
+                <span class="besoin__q">{b.q}</span>
+                <span class="besoin__a">
+                  {b.a} <Icon name="arrow-right" size={16} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Équipements phares -->
+  <section class="section equip" aria-labelledby="equip-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="equip-title">Nos équipements</h2>
+      </div>
+      <ul class="equip__grid">
+        {
+          equipements.map((e, i) => (
+            <li class:list={['equip__item', { 'equip__item--wide': e.wide }]} data-reveal style={`--reveal-i:${i % 2}`}>
+              <a href={e.href} class="equip__link">
+                <div class="photo equip__img">
+                  <Image src={photo(e.photo).src} alt={photo(e.photo).alt} widths={[480, 760, 1100]} sizes={e.wide ? '(min-width: 1024px) 712px, 92vw' : '(min-width: 1024px) 464px, 92vw'} />
+                </div>
+                <div class="equip__body">
+                  <div>
+                    <h3>{e.title}</h3>
+                    <p>{e.text}</p>
+                  </div>
+                  <span class="round-link" aria-hidden="true">
+                    <Icon name="arrow-right" size={18} />
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="equip__more">
+        <span>Et aussi :</span>
+        <ul class="chips">
+          {
+            etAussi.map((x) => (
+              <li>
+                <a class="chip" href={x.href}>
+                  {x.label} <Icon name="arrow-right" size={12} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Professionnels -->
+  <section class="section section--dark pro" aria-labelledby="pro-title">
+    <RingMotif class="pro__motif" />
+    <div class="container pro__grid">
+      <div class="pro__text">
+        <h2 id="pro-title">Du bureau à la chambre froide : l’offre professionnels.</h2>
+        <p class="lead">
+          Plus de 10 ans d’expérience dans le froid commercial. Nous équipons commerces, bureaux, ateliers et locaux
+          techniques, en neuf comme en rénovation.
+        </p>
+        <ul class="pro__list">
+          <li><a href="/activites/professionnels/#grandes-surfaces">Climatisation de grandes surfaces <Icon name="arrow-right" size={16} /></a></li>
+          <li><a href="/activites/professionnels/#chambres-froides">Chambres froides <Icon name="arrow-right" size={16} /></a></li>
+          <li><a href="/activites/professionnels/#ventilation">Ventilation et traitement d’air <Icon name="arrow-right" size={16} /></a></li>
+        </ul>
+        <a class="btn" href="/activites/professionnels/">Découvrir les offres pro <Icon name="arrow-right" size={16} class="arrow" /></a>
+      </div>
+      <div class="pro__media" data-reveal>
+        <div class="photo pro__a"><Image src={photo('pro-groupes-toiture').src} alt={photo('pro-groupes-toiture').alt} widths={[320, 480]} sizes="(min-width: 1024px) 200px, 40vw" /></div>
+        <div class="photo pro__b"><Image src={photo('pro-gaines-ventilation-1').src} alt={photo('pro-gaines-ventilation-1').alt} widths={[320, 480]} sizes="(min-width: 1024px) 200px, 40vw" /></div>
+        <div class="photo pro__c"><Image src={photo('pro-local-climatise').src} alt={photo('pro-local-climatise').alt} widths={[480, 720, 960]} sizes="(min-width: 1024px) 420px, 60vw" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Déroulé -->
+  <section class="section deroule" aria-labelledby="deroule-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="deroule-title">Comment se passe votre projet</h2>
+        <p class="lead">Un seul interlocuteur, du premier rendez-vous jusqu’à l’entretien de votre équipement.</p>
+      </div>
+      <ol class="deroule__list">
+        {
+          etapes.map((e, i) => (
+            <li data-reveal style={`--reveal-i:${i % 4}`}>
+              <span class="deroule__num">{i + 1}</span>
+              <h3>{e.t}</h3>
+              <p>{e.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Marques -->
+  <section class="marques" aria-labelledby="marques-title">
+    <div class="container marques__inner">
+      <h2 id="marques-title">Les équipements que nous posons</h2>
+      <ul class="marques__list">
+        {
+          marques.map((m) => (
+            <li>
+              <span class="marques__name">{m.name}</span>
+              <span class="marques__d">{m.d}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Engagements -->
+  <section class="section engage" aria-labelledby="engage-title">
+    <div class="container engage__grid">
+      <div class="engage__text">
+        <h2 id="engage-title" class="engage__statement">
+          Conseil Énergie s’appuie sur <span class="text-green">plus de 10 ans d’expérience</span> dans le froid et réalise{' '}
+          <span class="text-green">environ 10 installations par mois.</span>
+        </h2>
+        <ul class="team">
+          <li class="team__card">
+            <span class="team__avatar" aria-hidden="true">DC</span>
+            <div><p class="team__name">David Cabaret</p><p class="team__role">Gérant associé · suivi administratif et commercial</p></div>
+          </li>
+          <li class="team__card">
+            <span class="team__avatar" aria-hidden="true">ML</span>
+            <div><p class="team__name">Mikhail Li</p><p class="team__role">Gérant associé · technique et chantiers</p></div>
+          </li>
+        </ul>
+        <a class="engage__more" href="/conseil-energie/">Découvrir l’entreprise <Icon name="arrow-right" size={16} /></a>
+      </div>
+      <ul class="engage__list">
+        {
+          engagements.map((e) => (
+            <li>
+              <h3>{e.t}</h3>
+              <p>{e.d}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Réalisations -->
+  <section class="section section--white" id="realisations" aria-labelledby="real-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="real-title">Nos dernières réalisations</h2>
+      </div>
+      <Gallery items={realisations} filters={filtres} limit={8} id="galerie-accueil" />
+    </div>
+  </section>
+
+  <!-- Dernière actualité -->
+  <section class="section actu" aria-label="Dernière actualité">
+    <div class="container">
+      <SocialFeed mode="latest" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding: clamp(32px, 5vw, 72px) 0 clamp(48px, 6vw, 80px); }
+  .hero__grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 1024px) {
+    .hero__grid { grid-template-columns: minmax(0, 554fr) minmax(0, 588fr); gap: 72px; }
+  }
+  .hero__text { display: grid; gap: 24px; justify-items: start; }
+  .hero h1 { max-width: 13ch; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+  .hero__checks { margin-top: 8px; }
+  .hero__media { position: relative; padding: 0 0 40px 0; }
+  @media (min-width: 640px) {
+    .hero__media { padding: 0 0 48px 72px; }
+  }
+  .hero__main { aspect-ratio: 520 / 560; border-radius: var(--radius-lg); }
+  .hero__small {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 42%;
+    aspect-ratio: 4 / 3;
+    border: 5px solid var(--paper);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+  .hero__badge {
+    position: absolute;
+    right: -8px;
+    bottom: 64px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px 12px 14px;
+    border-radius: var(--pill);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .hero__badge-dot { width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--green); }
+  @media (max-width: 639px) {
+    .hero__small { display: none; }
+    .hero__media { padding: 0; }
+    .hero__badge { right: 12px; bottom: 12px; }
+    .hero__main { aspect-ratio: 4 / 3.2; }
+  }
+
+  /* Sélecteur de besoin */
+  .besoin { padding-bottom: clamp(48px, 6vw, 72px); }
+  .besoin__title { font-size: 1.125rem; font-weight: 600; letter-spacing: 0; margin-bottom: 20px; }
+  .besoin__list {
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .besoin__list { grid-template-columns: repeat(5, 1fr); }
+  }
+  .besoin__list li + li { border-top: 1px solid var(--line); }
+  @media (min-width: 900px) {
+    .besoin__list li + li { border-top: 0; border-left: 1px solid var(--line); }
+  }
+  .besoin__item {
+    display: grid;
+    align-content: space-between;
+    gap: 12px;
+    height: 100%;
+    padding: 18px 20px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: background-color 0.2s var(--ease-out);
+  }
+  @media (min-width: 900px) {
+    .besoin__item { min-height: 180px; padding: 24px 26px; }
+  }
+  .besoin__q { font-weight: 600; font-size: 1rem; line-height: 1.35; }
+  .besoin__a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8125rem;
+    color: var(--green-ink);
+  }
+  .besoin__a :global(svg) { flex: none; color: var(--ink); transition: transform 0.2s var(--ease-out); }
+  .besoin__item.is-first { background: var(--green-soft); }
+  @media (hover: hover) and (pointer: fine) {
+    .besoin__item:hover { background: var(--green-soft); }
+    .besoin__item:hover .besoin__a :global(svg) { transform: translateX(3px); }
+  }
+
+  /* Équipements */
+  .equip { padding-top: clamp(32px, 4vw, 48px); }
+  .equip__grid { display: grid; gap: 40px 24px; }
+  @media (min-width: 1024px) {
+    .equip__grid { grid-template-columns: repeat(12, 1fr); }
+    .equip__item { grid-column: span 5; }
+    .equip__item--wide { grid-column: span 7; }
+  }
+  .equip__link { display: grid; gap: 20px; text-decoration: none; color: inherit; }
+  .equip__img { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); }
+  @media (min-width: 1024px) {
+    .equip__img { aspect-ratio: auto; height: 470px; }
+  }
+  .equip__img :global(img) { transition: transform 0.6s var(--ease-out); }
+  .equip__body { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+  .equip__body h3 { margin-bottom: 8px; }
+  .equip__body p { font-size: 0.9375rem; color: var(--muted); max-width: 56ch; }
+  @media (hover: hover) and (pointer: fine) {
+    .equip__link:hover .equip__img :global(img) { transform: scale(1.03); }
+    .equip__link:hover .round-link { background: var(--green); color: var(--ink); }
+  }
+  .equip__more { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 48px; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+
+  /* Pro */
+  .pro :global(.pro__motif) { width: 420px; left: -220px; top: 40px; }
+  .pro__grid { position: relative; display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 1024px) {
+    .pro__grid { grid-template-columns: 480fr 640fr; gap: 80px; }
+  }
+  .pro__text { display: grid; gap: 24px; justify-items: start; }
+  .pro__list { width: 100%; }
+  .pro__list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    color: var(--white);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .pro__list a :global(svg) { color: var(--green); transition: transform 0.2s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .pro__list a:hover :global(svg) { transform: translateX(4px); }
+  }
+  .pro__media {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 1024px) {
+    .pro__media { height: 560px; }
+  }
+  .pro__a, .pro__b { aspect-ratio: 4 / 3; align-self: center; }
+  .pro__a { grid-row: 1; align-self: end; }
+  .pro__b { grid-row: 2; align-self: start; }
+  .pro__c { grid-row: 1 / span 2; grid-column: 2; }
+
+  /* Déroulé */
+  .deroule__list {
+    counter-reset: step;
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .deroule__list { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  }
+  @media (min-width: 1024px) {
+    .deroule__list { grid-template-columns: repeat(4, 1fr); gap: 40px 24px; }
+  }
+  .deroule__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    align-items: center;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+  @media (min-width: 1024px) {
+    .deroule__list li { grid-template-columns: 1fr; gap: 12px; align-items: start; padding: 0; background: none; border-top: 1px solid var(--line); padding-top: 20px; border-radius: 0; }
+  }
+  .deroule__num {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--green);
+    border-radius: 50%;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--green-ink);
+    grid-row: span 2;
+  }
+  @media (min-width: 1024px) {
+    .deroule__num { grid-row: auto; }
+  }
+  .deroule__list h3 { font-size: 1rem; }
+  .deroule__list p { font-size: 0.875rem; color: var(--muted); }
+
+  /* Marques */
+  .marques { background: var(--white); padding-block: clamp(40px, 5vw, 64px); }
+  .marques__inner { display: grid; gap: 28px; align-items: center; }
+  @media (min-width: 1024px) {
+    .marques__inner { grid-template-columns: 220px 1fr; gap: 56px; }
+  }
+  .marques h2 { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; }
+  .marques__list { display: grid; gap: 24px; }
+  @media (min-width: 720px) {
+    .marques__list { grid-template-columns: repeat(3, 1fr); text-align: center; }
+  }
+  .marques__list li { display: grid; gap: 4px; }
+  .marques__name { font-size: 1.375rem; font-weight: 600; letter-spacing: 0.02em; color: #8a8a84; text-transform: uppercase; }
+  .marques__d { font-size: 0.75rem; color: var(--muted); }
+
+  /* Engagements */
+  .engage__grid { display: grid; gap: 56px; }
+  @media (min-width: 1024px) {
+    .engage__grid { grid-template-columns: 660fr 460fr; gap: 80px; align-items: start; }
+  }
+  .engage__text { display: grid; gap: 32px; justify-items: start; }
+  .engage__statement { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem); line-height: 1.25; font-weight: 500; }
+  .engage__statement .text-green { font-weight: 600; }
+  .team { display: grid; gap: 16px; width: 100%; }
+  @media (min-width: 640px) {
+    .team { grid-template-columns: repeat(2, 1fr); }
+  }
+  .team__card { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: var(--radius); background: var(--white); }
+  .team__avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green-ink);
+    font-weight: 600;
+  }
+  .team__name { font-weight: 600; color: var(--ink); }
+  .team__role { font-size: 0.8125rem; color: var(--muted); line-height: 1.4; }
+  .engage__more { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; color: var(--green-ink); text-decoration: none; }
+  .engage__more :global(svg) { transition: transform 0.2s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .engage__more:hover :global(svg) { transform: translateX(3px); }
+  }
+  .engage__list li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .engage__list li:first-child { padding-top: 0; }
+  .engage__list h3 { font-size: 1rem; margin-bottom: 4px; }
+  .engage__list p { font-size: 0.875rem; color: var(--muted); }
+
+  .actu { padding-top: clamp(48px, 6vw, 80px); padding-bottom: 0; }
+</style>

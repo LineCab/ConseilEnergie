@@ -1,0 +1,124 @@
+---
+/**
+ * Bandeau de consentement. Le site ne dépose aucun cookie lui-même ;
+ * seuls les contenus tiers (flux réseaux sociaux Arturin, carte Google Maps)
+ * en déposent : ils ne sont chargés qu'après accord.
+ * Le choix est gardé 6 mois dans le navigateur (localStorage).
+ */
+---
+<div class="cookie" data-cookie hidden role="region" aria-label="Cookies">
+  <div class="cookie__card">
+    <div class="cookie__text">
+      <p class="cookie__title">Cookies</p>
+      <p>
+        Nos publications Facebook, Instagram et LinkedIn et la carte Google Maps s’affichent grâce à des services tiers
+        qui peuvent déposer des cookies. Vous choisissez.
+      </p>
+      <fieldset class="cookie__prefs" data-cookie-prefs hidden>
+        <legend class="visually-hidden">Choisir les contenus tiers</legend>
+        <label><input type="checkbox" name="social" /> Publications des réseaux sociaux</label>
+        <label><input type="checkbox" name="maps" /> Carte Google Maps</label>
+      </fieldset>
+    </div>
+    <div class="cookie__actions">
+      <button type="button" class="btn btn--ghost-light btn--sm" data-cookie-custom>Personnaliser</button>
+      <button type="button" class="btn btn--ghost-light btn--sm" data-cookie-refuse>Refuser</button>
+      <button type="button" class="btn btn--sm" data-cookie-accept>Accepter</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cookie {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + var(--action-bar-h, 0px));
+    z-index: 70;
+    display: flex;
+    justify-content: center;
+  }
+  .cookie[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cookie:not([hidden]) { animation: cookie-in 0.32s var(--ease-out); }
+  }
+  @keyframes cookie-in {
+    from { opacity: 0; transform: translateY(16px); }
+  }
+  .cookie__card {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    max-width: 900px;
+    padding: 20px 24px;
+    border-radius: var(--radius-lg);
+    background: var(--darker);
+    color: #d6d6d0;
+    font-size: 0.875rem;
+    box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.5);
+  }
+  .cookie__title { color: var(--white); font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+  .cookie__prefs { margin: 12px 0 0; padding: 0; border: 0; display: grid; gap: 8px; }
+  .cookie__prefs[hidden] { display: none; }
+  .cookie__prefs label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  .cookie__prefs input { width: 18px; height: 18px; accent-color: var(--green); }
+  .cookie__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .cookie__actions .btn { flex: 1 1 auto; }
+  @media (min-width: 820px) {
+    .cookie__card { grid-template-columns: 1fr auto; align-items: center; gap: 32px; }
+    .cookie__actions .btn { flex: none; }
+  }
+</style>
+
+<script>
+  import { getConsent, setConsent } from '../scripts/consent';
+
+  const banner = document.querySelector<HTMLElement>('[data-cookie]');
+  if (banner) {
+    const prefs = banner.querySelector<HTMLFieldSetElement>('[data-cookie-prefs]')!;
+    const customBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-custom]')!;
+    const social = prefs.querySelector<HTMLInputElement>('input[name="social"]')!;
+    const maps = prefs.querySelector<HTMLInputElement>('input[name="maps"]')!;
+
+    const show = () => {
+      const c = getConsent();
+      social.checked = c?.social ?? false;
+      maps.checked = c?.maps ?? false;
+      banner.hidden = false;
+    };
+    const hide = () => {
+      banner.hidden = true;
+      prefs.hidden = true;
+      customBtn.textContent = 'Personnaliser';
+    };
+
+    if (!getConsent()) show();
+
+    banner.querySelector('[data-cookie-accept]')!.addEventListener('click', () => {
+      if (!prefs.hidden) setConsent({ social: social.checked, maps: maps.checked });
+      else setConsent({ social: true, maps: true });
+      hide();
+    });
+    banner.querySelector('[data-cookie-refuse]')!.addEventListener('click', () => {
+      setConsent({ social: false, maps: false });
+      hide();
+    });
+    customBtn.addEventListener('click', () => {
+      if (prefs.hidden) {
+        prefs.hidden = false;
+        customBtn.textContent = 'Tout accepter';
+        banner.querySelector<HTMLButtonElement>('[data-cookie-accept]')!.textContent = 'Enregistrer';
+      } else {
+        setConsent({ social: true, maps: true });
+        hide();
+      }
+    });
+
+    document.querySelectorAll('[data-cookie-settings]').forEach((el) =>
+      el.addEventListener('click', () => {
+        banner.querySelector<HTMLButtonElement>('[data-cookie-accept]')!.textContent = 'Accepter';
+        show();
+      }),
+    );
+  }
+</script>

@@ -1,0 +1,139 @@
+---
+import Logo from './Logo.astro';
+import RingMotif from './RingMotif.astro';
+import { site } from '../data/site';
+import { activites } from '../data/activites';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <RingMotif class="site-footer__motif" />
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" aria-label="Conseil Énergie, retour à l’accueil"><Logo tone="dark" width={176} /></a>
+        <p>
+          Installateur indépendant à Montech depuis {site.founded}. Climatisation, pompes à chaleur, eau chaude et
+          solaire pour les particuliers et les professionnels.
+        </p>
+        <ul class="chips" aria-label="Qualifications et garanties">
+          <li class="chip chip--green">RGE</li>
+          <li class="chip chip--green">QualiPAC</li>
+          <li class="chip chip--green">Garantie décennale</li>
+        </ul>
+      </div>
+
+      <nav class="site-footer__col" aria-labelledby="f-activites">
+        <h2 id="f-activites">Activités</h2>
+        <ul>
+          {activites.map((a) => <li><a href={`/activites/${a.slug}/`}>{a.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="site-footer__col" aria-labelledby="f-entreprise">
+        <h2 id="f-entreprise">L’entreprise</h2>
+        <ul>
+          <li><a href="/conseil-energie/">Conseil énergie</a></li>
+          <li><a href="/activites/">Réalisations</a></li>
+          <li><a href="/actualites/">Actualités</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <h2>Nous joindre</h2>
+        <ul>
+          <li><a class="site-footer__phone" href={site.phoneHref}>{site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li>{site.hoursShort}</li>
+        </ul>
+      </div>
+    </div>
+
+    <ul class="site-footer__social" aria-label="Réseaux sociaux">
+      {
+        site.socials.map((s) => (
+          <li>
+            <a class="chip chip--dark" href={s.href} target="_blank" rel="noopener">
+              {s.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="site-footer__bottom">
+      <p>© {year} Conseil Énergie</p>
+      <ul>
+        <li><a href="/mentions-legales/">Mentions légales</a></li>
+        <li><a href="/confidentialite/">Confidentialité</a></li>
+        <li><button type="button" data-cookie-settings>Gestion des cookies</button></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    background: var(--darker);
+    color: #bdbdb6;
+    font-size: 0.9375rem;
+    padding: clamp(56px, 7vw, 88px) 0 calc(28px + var(--action-bar-h, 0px));
+  }
+  .site-footer :global(.site-footer__motif) {
+    width: 560px;
+    right: -120px;
+    top: 0;
+    opacity: 0.08;
+  }
+  .site-footer__grid {
+    position: relative;
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 720px) {
+    .site-footer__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1024px) {
+    .site-footer__grid { grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 32px; }
+  }
+  .site-footer__brand { display: grid; gap: 20px; align-content: start; max-width: 340px; }
+  .site-footer__brand p { line-height: 1.65; }
+  .chip--green { background: transparent; border-color: rgb(92 182 80 / 0.6); color: var(--green); font-size: 0.75rem; min-height: 28px; }
+  .site-footer h2 { color: var(--white); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; margin-bottom: 18px; }
+  .site-footer__col ul { display: grid; gap: 10px; }
+  .site-footer a { color: #d9d9d3; text-decoration: none; transition: color 0.2s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer a:hover { color: var(--green); }
+  }
+  .site-footer__phone { font-weight: 600; color: var(--white) !important; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .site-footer__social { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 48px; }
+  @media (min-width: 1024px) {
+    .site-footer__social { justify-content: flex-end; margin-top: 24px; }
+  }
+  .site-footer__social .chip { color: #e8e8e2; }
+  .site-footer__bottom {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 0.8125rem;
+  }
+  .site-footer__bottom ul { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .site-footer__bottom button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #d9d9d3;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer__bottom button:hover { color: var(--green); }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import RingMotif from './RingMotif.astro';
+import { site } from '../data/site';
+interface Props {
+  /** Valeur pré-sélectionnée dans le formulaire (« Équipement concerné ») */
+  equipement?: string;
+}
+const { equipement } = Astro.props;
+const href = equipement ? `/contact/?equipement=${encodeURIComponent(equipement)}` : '/contact/';
+---
+<section class="devis" aria-labelledby="devis-title">
+  <div class="container">
+    <div class="devis__card" data-reveal>
+      <RingMotif class="devis__motif" />
+      <div class="devis__text">
+        <h2 id="devis-title">Un projet ? Le devis est toujours gratuit.</h2>
+        <p>
+          Climatisation, chauffage, eau chaude ou solaire : décrivez-nous votre besoin en deux minutes, nous revenons
+          vers vous pour en parler.
+        </p>
+      </div>
+      <div class="devis__actions">
+        <a class="btn btn--dark" href={href}>
+          Demander mon devis gratuit <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a class="devis__phone" href={site.phoneHref}>
+          <Icon name="phone" size={16} /> ou appelez le {site.phone}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .devis { padding-block: clamp(48px, 6vw, 80px); }
+  .devis__card {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 28px;
+    padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 64px);
+    border-radius: var(--radius-lg);
+    background: var(--green);
+    color: var(--ink);
+  }
+  .devis__card :global(.devis__motif) {
+    width: 340px;
+    right: 40px;
+    top: -110px;
+    color: var(--white);
+    opacity: 0.22;
+  }
+  .devis__text { position: relative; display: grid; gap: 14px; max-width: 560px; }
+  .devis h2 { color: var(--ink); font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.375rem); }
+  .devis__text p { color: #1f3d1a; }
+  .devis__actions { position: relative; display: grid; gap: 14px; justify-items: start; }
+  .devis__phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .devis__phone:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+  @media (min-width: 960px) {
+    .devis__card { grid-template-columns: 1fr auto; align-items: center; }
+    .devis__actions { justify-items: center; }
+  }
+</style>

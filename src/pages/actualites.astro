@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import SocialFeed from '../components/SocialFeed.astro';
+---
+<Base
+  title="Actualités"
+  description="Nos derniers chantiers de climatisation, pompes à chaleur et photovoltaïque, publiés sur Facebook, Instagram et LinkedIn."
+>
+  <section class="intro">
+    <div class="container">
+      <h1>Actualités</h1>
+      <p class="lead">
+        Nos derniers chantiers et nouvelles, à retrouver sur Facebook, Instagram et LinkedIn, environ deux fois par
+        mois.
+      </p>
+    </div>
+  </section>
+  <section class="feed-section" aria-label="Publications">
+    <div class="container">
+      <SocialFeed mode="grid" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding: clamp(40px, 6vw, 72px) 0 clamp(32px, 4vw, 40px); }
+  .intro .lead { margin-top: 16px; max-width: 56ch; }
+  .feed-section { padding-bottom: clamp(24px, 3vw, 40px); }
+</style>

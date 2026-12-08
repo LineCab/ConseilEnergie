@@ -1,0 +1,290 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import RingMotif from '../../components/RingMotif.astro';
+import { activites, activitesParticuliers, getActivite } from '../../data/activites';
+import { photo } from '../../data/photos';
+
+const lignes = activitesParticuliers.filter((a) => a.slug !== 'bornes-adoucisseurs-vmc');
+const lignesPhotos: Record<string, string[]> = {
+  climatisation: ['split-noir-mat-frouzins', 'console-chambre', 'gainable-salon-bibliotheque'],
+  'pompes-a-chaleur': ['pac-groupes-facade', 'groupe-exterieur-facade-st-cirq', 'groupe-exterieur-auvent'],
+  'eau-chaude': ['pac-ecodan-ballon'],
+  'photovoltaique-solaire': ['photovoltaique-toiture-1', 'photovoltaique-toiture-2'],
+};
+const lignesTags: Record<string, string[]> = {
+  climatisation: ['Mitsubishi Electric', 'Heiwa'],
+  'pompes-a-chaleur': ['Mitsubishi Electric', 'Atlantic'],
+  'eau-chaude': ['Atlantic'],
+  'photovoltaique-solaire': ['Autoconsommation'],
+};
+
+const etAussi = [
+  { t: 'Panneaux et kits solaires', d: 'Pour l’eau chaude ou une production d’appoint.', href: '/activites/photovoltaique-solaire/' },
+  { t: 'Bornes de recharge', d: 'Recharger votre véhicule électrique à domicile.', href: '/activites/bornes-adoucisseurs-vmc/#bornes' },
+  { t: 'Adoucisseurs d’eau', d: 'Protéger vos équipements du calcaire.', href: '/activites/bornes-adoucisseurs-vmc/#adoucisseurs' },
+  { t: 'VMC', d: 'Renouveler l’air et limiter l’humidité.', href: '/activites/bornes-adoucisseurs-vmc/#vmc' },
+  { t: 'Entretien et dépannage', d: 'Sur vos équipements, même posés par un autre installateur.', href: '/activites/entretien-depannage/' },
+];
+
+const pro = getActivite('professionnels');
+const proPhotos: Record<string, string[]> = {
+  'grandes-surfaces': ['pro-groupes-toiture', 'pro-local-climatise'],
+  'chambres-froides': [],
+  ventilation: ['pro-gaines-ventilation-1', 'pro-gaines-ventilation-2'],
+};
+void activites;
+---
+<Base
+  title="Nos activités"
+  description="Climatisation, pompes à chaleur, ballons thermodynamiques, photovoltaïque, bornes, adoucisseurs, VMC, froid et ventilation pour les professionnels : toutes les activités de Conseil Énergie."
+>
+  <section class="intro">
+    <div class="container">
+      <h1>Vous êtes…</h1>
+      <div class="aiguillage">
+        <a href="#particuliers" class="choice choice--light" data-reveal>
+          <div class="choice__img">
+            <Image src={photo('split-salon-canape').src} alt="" widths={[480, 720]} sizes="(min-width: 1024px) 590px, 92vw" loading="eager" />
+          </div>
+          <div class="choice__body">
+            <div class="choice__head">
+              <h2>Particulier</h2>
+              <span class="round-link round-link--green" aria-hidden="true"><Icon name="arrow-down" size={18} /></span>
+            </div>
+            <p>Maison, appartement, résidence secondaire : en neuf comme en rénovation.</p>
+            <ul class="chips">
+              {['Climatisation', 'Pompe à chaleur', 'Eau chaude', 'Photovoltaïque', 'Solaire', 'Bornes', 'Adoucisseurs', 'VMC'].map((c) => <li class="chip">{c}</li>)}
+            </ul>
+          </div>
+        </a>
+        <a href="#professionnels" class="choice choice--dark" data-reveal style="--reveal-i:1">
+          <div class="choice__img">
+            <Image src={photo('pro-local-climatise').src} alt="" widths={[480, 720]} sizes="(min-width: 1024px) 590px, 92vw" loading="eager" />
+          </div>
+          <div class="choice__body">
+            <div class="choice__head">
+              <h2>Professionnel</h2>
+              <span class="round-link round-link--green" aria-hidden="true"><Icon name="arrow-down" size={18} /></span>
+            </div>
+            <p>Commerces, bureaux, ateliers, locaux techniques : plus de 10 ans d’expérience dans le froid commercial.</p>
+            <ul class="chips">
+              {['Grandes surfaces', 'Chambres froides', 'Ventilation', 'Traitement d’air', 'Entretien'].map((c) => <li class="chip chip--dark">{c}</li>)}
+            </ul>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section part" id="particuliers" aria-labelledby="part-title">
+    <div class="container">
+      <div class="part__head">
+        <h2 id="part-title">Pour votre logement</h2>
+        <p class="aides-badge">
+          <span class="aides-badge__dot" aria-hidden="true"></span>
+          <span><strong>RGE QualiPAC : aides MaPrimeRénov’ et CEE</strong><br />Nous montons et débloquons les dossiers pour vous.</span>
+        </p>
+      </div>
+      <ul class="lignes">
+        {
+          lignes.map((a) => (
+            <li class="ligne" data-reveal>
+              <a href={`/activites/${a.slug}/`} class="ligne__link">
+                <div class="ligne__text">
+                  <h3>{a.title}</h3>
+                  <p>{a.summary}</p>
+                  <ul class="chips">
+                    {lignesTags[a.slug]?.map((t) => <li class="chip">{t}</li>)}
+                  </ul>
+                </div>
+                <div class:list={['ligne__photos', `ligne__photos--${lignesPhotos[a.slug].length}`]}>
+                  {lignesPhotos[a.slug].map((p) => (
+                    <div class="photo">
+                      <Image src={photo(p).src} alt={photo(p).alt} widths={[280, 420]} sizes="(min-width: 1024px) 200px, 30vw" />
+                    </div>
+                  ))}
+                </div>
+                <span class="round-link" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+                <span class="visually-hidden">Voir la page {a.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="aussi">
+        <h3>Et aussi pour votre maison</h3>
+        <ul class="aussi__grid">
+          {
+            etAussi.map((x) => (
+              <li>
+                <a href={x.href} class="aussi__card">
+                  <span class="aussi__t">{x.t}</span>
+                  <span class="aussi__d">{x.d}</span>
+                  <span class="aussi__more">En savoir plus →</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="professionnels" aria-labelledby="pro-title">
+    <RingMotif class="pro-motif" />
+    <div class="container" style="position:relative">
+      <div class="section-head">
+        <h2 id="pro-title">Pour vos locaux et votre activité</h2>
+      </div>
+      <ul class="pro-grid">
+        {
+          pro.variants.map((v, i) => (
+            <li data-reveal style={`--reveal-i:${i}`}>
+              <a class="pro-card" href={`/activites/professionnels/#${v.id}`}>
+                <div class:list={['pro-card__photos', { 'is-empty': !proPhotos[v.id!].length }]}>
+                  {proPhotos[v.id!].length ? (
+                    proPhotos[v.id!].map((p) => (
+                      <div class="photo">
+                        <Image src={photo(p).src} alt={photo(p).alt} widths={[240, 400]} sizes="(min-width: 1024px) 180px, 45vw" />
+                      </div>
+                    ))
+                  ) : (
+                    <RingMotif class="pro-card__ring" />
+                  )}
+                </div>
+                <h3>{v.title}</h3>
+                <p>{v.text}</p>
+                <span class="pro-card__more">
+                  Voir la page <Icon name="arrow-right" size={14} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding: clamp(40px, 6vw, 72px) 0 clamp(48px, 6vw, 80px); }
+  .intro h1 { margin-bottom: clamp(28px, 4vw, 48px); }
+  .aiguillage { display: grid; gap: 20px; }
+  @media (min-width: 900px) {
+    .aiguillage { grid-template-columns: 1fr 1fr; gap: 24px; }
+  }
+  .choice {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  }
+  .choice--light { background: var(--white); }
+  .choice--dark { background: var(--dark); color: #d6d6d0; }
+  .choice--dark h2 { color: var(--white); }
+  .choice__img { aspect-ratio: 590 / 250; overflow: hidden; }
+  .choice__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-out); }
+  .choice__body { display: grid; gap: 16px; align-content: start; padding: 28px clamp(20px, 3vw, 36px) 32px; }
+  .choice__head { display: flex; justify-content: space-between; align-items: center; }
+  .choice h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+  .choice p { font-size: 0.9375rem; }
+  .choice--light p { color: var(--muted); }
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .choice:hover .choice__img :global(img) { transform: scale(1.03); }
+  }
+
+  .part { padding-top: clamp(32px, 4vw, 56px); }
+  .part__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+  .aides-badge { display: flex; gap: 14px; align-items: center; padding: 14px 20px; border-radius: var(--radius); background: var(--green-soft); font-size: 0.8125rem; line-height: 1.45; }
+  .aides-badge strong { color: var(--ink); font-weight: 600; }
+  .aides-badge__dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--green); }
+
+  .ligne { border-bottom: 1px solid var(--line); }
+  .ligne__link {
+    display: grid;
+    gap: 20px;
+    padding: 32px 0;
+    text-decoration: none;
+    color: inherit;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .ligne__link { grid-template-columns: 400px 1fr auto; gap: 40px; }
+  }
+  .ligne__text { display: grid; gap: 10px; }
+  .ligne__text p { font-size: 0.9375rem; color: var(--muted); max-width: 46ch; }
+  .ligne__text .chips { margin-top: 4px; }
+  .ligne__text .chip { min-height: 28px; font-size: 0.75rem; }
+  .ligne__photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ligne__photos--2 { grid-template-columns: repeat(2, 1fr); max-width: 520px; }
+  .ligne__photos--1 { grid-template-columns: 1fr; max-width: 260px; }
+  .ligne__photos .photo { aspect-ratio: 4 / 3.15; }
+  .ligne__photos .photo :global(img) { transition: transform 0.5s var(--ease-out); }
+  .ligne .round-link { justify-self: end; }
+  @media (max-width: 1023px) {
+    .ligne .round-link { display: none; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ligne__link:hover .round-link { background: var(--green); color: var(--ink); }
+    .ligne__link:hover h3 { color: var(--green-ink); }
+  }
+
+  .aussi { margin-top: 56px; }
+  .aussi h3 { font-size: 1.0625rem; margin-bottom: 20px; }
+  .aussi__grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .aussi__card {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    height: 100%;
+    padding: 20px;
+    border-radius: var(--radius);
+    background: var(--white);
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+  }
+  .aussi__t { font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .aussi__d { font-size: 0.8125rem; color: var(--muted); }
+  .aussi__more { font-size: 0.8125rem; font-weight: 500; color: var(--green-ink); margin-top: 4px; }
+  @media (hover: hover) and (pointer: fine) {
+    .aussi__card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  }
+
+  #professionnels :global(.pro-motif) { width: 420px; right: -160px; top: -60px; }
+  .pro-grid { display: grid; gap: 16px; }
+  @media (min-width: 900px) {
+    .pro-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  }
+  .pro-card {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    height: 100%;
+    padding: 16px 16px 28px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.03);
+    color: #c9c9c2;
+    text-decoration: none;
+    transition: border-color 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
+  }
+  .pro-card h3, .pro-card p, .pro-card__more { padding-inline: 8px; }
+  .pro-card h3 { margin-top: 8px; }
+  .pro-card p { font-size: 0.875rem; }
+  .pro-card__photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 170px; }
+  .pro-card__photos .photo { border-radius: 10px; }
+  .pro-card__photos.is-empty { display: grid; place-items: center; border-radius: 12px; background: rgb(255 255 255 / 0.04); grid-template-columns: 1fr; }
+  .pro-card__photos :global(.pro-card__ring) { position: static; width: 96px; opacity: 0.4; }
+  .pro-card__more { display: inline-flex; gap: 6px; align-items: center; font-size: 0.8125rem; font-weight: 500; color: var(--green); }
+  @media (hover: hover) and (pointer: fine) {
+    .pro-card:hover { border-color: rgb(92 182 80 / 0.6); background: rgb(255 255 255 / 0.05); }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { site } from '../data/site';
+---
+<Base title="Politique de confidentialité" devis={false} noindex>
+  <Prose title="Politique de confidentialité">
+    <h2>Qui traite vos données ?</h2>
+    <p>
+      {site.name}, Montech (82700), joignable à <a href={`mailto:${site.email}`}>{site.email}</a> ou au{' '}
+      <a href={site.phoneHref}>{site.phone}</a>.
+    </p>
+
+    <h2>Formulaire de contact</h2>
+    <p>
+      Les informations que vous saisissez (nom, prénom, e-mail, téléphone, code postal, projet, message) servent
+      uniquement à répondre à votre demande et à établir votre devis. Elles nous sont envoyées par e-mail et ne sont
+      pas enregistrées sur le site. Base légale : votre consentement et les mesures précontractuelles prises à votre
+      demande.
+    </p>
+    <p>
+      Nous conservons ces échanges 3 ans après le dernier contact si aucun devis n’est signé, et pendant la durée
+      légale de conservation des documents commerciaux dans le cas contraire. Ils ne sont ni vendus ni cédés.
+    </p>
+    <p>
+      Pour limiter les abus, le serveur garde pendant une heure une empreinte anonymisée de votre adresse IP, afin de
+      compter le nombre d’envois.
+    </p>
+
+    <h2>Cookies et contenus tiers</h2>
+    <p>
+      Le site ne dépose aucun cookie de mesure d’audience ni de publicité. Deux contenus proposés par des services
+      tiers peuvent en déposer, et ne s’affichent qu’avec votre accord :
+    </p>
+    <ul>
+      <li>les publications de nos réseaux sociaux (Facebook, Instagram, LinkedIn), affichées par le service Arturin ;</li>
+      <li>la carte Google Maps de la page Contact.</li>
+    </ul>
+    <p>
+      Votre choix est gardé 6 mois dans votre navigateur. Vous pouvez le modifier à tout moment :{' '}
+      <button type="button" class="link-btn" data-cookie-settings>gérer les cookies</button>.
+    </p>
+
+    <h2>Vos droits</h2>
+    <p>
+      Vous pouvez accéder à vos données, les rectifier, les effacer, vous opposer à leur traitement ou en demander la
+      limitation, en écrivant à <a href={`mailto:${site.email}`}>{site.email}</a>. Vous pouvez aussi saisir la CNIL
+      (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
+    </p>
+  </Prose>
+</Base>
+
+<style>
+  .link-btn { padding: 0; border: 0; background: none; font: inherit; color: var(--green-ink); text-decoration: underline; cursor: pointer; }
+</style>
