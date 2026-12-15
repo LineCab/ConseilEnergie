@@ -342,6 +342,7 @@ export const activites: Activite[] = [
         id: 'chambres-froides',
         title: 'Chambres froides',
         text: 'Conservation des denrées pour les commerces et la restauration.',
+        photo: 'pro-chambre-froide',
       },
       {
         id: 'ventilation',
