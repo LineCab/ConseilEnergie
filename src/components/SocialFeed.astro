@@ -317,7 +317,7 @@ const firstSocial = site.socials[0];
     if (!getConsent()?.social && consentNote) consentNote.hidden = false;
 
     root.querySelector('[data-feed-accept]')?.addEventListener('click', () => {
-      setConsent({ social: true, maps: getConsent()?.maps ?? false });
+      setConsent({ social: true });
     });
 
     let mounted = false;

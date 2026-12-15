@@ -23,8 +23,6 @@ export const site = {
     { name: 'Instagram', href: 'https://www.instagram.com/' },
     { name: 'LinkedIn', href: 'https://www.linkedin.com/' },
   ],
-  // À FOURNIR : lien « Intégrer une carte » de Google Maps (src de l'iframe).
-  mapEmbedUrl: '',
   // À FOURNIR : lien vers la fiche Google (avis).
   googleReviewsUrl: '',
   /**
