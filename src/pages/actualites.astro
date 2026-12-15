@@ -7,7 +7,7 @@ import SocialFeed from '../components/SocialFeed.astro';
   description="Nos derniers chantiers de climatisation, pompes à chaleur et photovoltaïque, publiés sur Facebook, Instagram et LinkedIn."
 >
   <section class="intro">
-    <div class="container">
+    <div class="container container--wide">
       <h1>Actualités</h1>
       <p class="lead">
         Nos derniers chantiers et nouvelles, à retrouver sur Facebook, Instagram et LinkedIn, environ deux fois par
@@ -16,7 +16,7 @@ import SocialFeed from '../components/SocialFeed.astro';
     </div>
   </section>
   <section class="feed-section" aria-label="Publications">
-    <div class="container">
+    <div class="container container--wide">
       <SocialFeed mode="grid" />
     </div>
   </section>
@@ -25,5 +25,8 @@ import SocialFeed from '../components/SocialFeed.astro';
 <style>
   .intro { padding: clamp(40px, 6vw, 72px) 0 clamp(32px, 4vw, 40px); }
   .intro .lead { margin-top: 16px; max-width: 56ch; }
-  .feed-section { padding-bottom: clamp(24px, 3vw, 40px); }
+  .feed-section { padding-bottom: clamp(48px, 6vw, 96px); }
+  /* Page plus large que les autres pour laisser respirer la grille de publications */
+  .container--wide { max-width: calc(1400px + 2 * var(--gutter-wide)); padding-inline: var(--gutter-wide); }
+  .container--wide { --gutter-wide: clamp(16px, 4vw, 56px); }
 </style>

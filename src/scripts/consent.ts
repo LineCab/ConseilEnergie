@@ -1,5 +1,5 @@
 /** Consentement aux contenus tiers, gardé 6 mois dans le navigateur. */
-export type Consent = { social: boolean; maps: boolean; at: number };
+export type Consent = { social: boolean; at: number };
 
 const KEY = 'ce-consent-v1';
 const MAX_AGE = 1000 * 60 * 60 * 24 * 182;
@@ -27,7 +27,7 @@ export function setConsent(c: Omit<Consent, 'at'>) {
 }
 
 /** Appelle `cb` dès que le contenu `kind` est autorisé (tout de suite si déjà accepté). */
-export function onConsent(kind: 'social' | 'maps', cb: () => void) {
+export function onConsent(kind: 'social', cb: () => void) {
   const c = getConsent();
   if (c?.[kind]) {
     cb();
