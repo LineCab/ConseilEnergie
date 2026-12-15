@@ -143,7 +143,7 @@ void activites;
         {
           pro.variants.map((v, i) => (
             <li data-reveal style={`--reveal-i:${i}`}>
-              <a class="pro-card" href={`/activites/professionnels/#${v.id}`}>
+              <div class="pro-card">
                 <div class:list={['pro-card__photos', { 'is-empty': !proPhotos[v.id!].length }]}>
                   {proPhotos[v.id!].length ? (
                     proPhotos[v.id!].map((p) => (
@@ -157,10 +157,7 @@ void activites;
                 </div>
                 <h3>{v.title}</h3>
                 <p>{v.text}</p>
-                <span class="pro-card__more">
-                  Voir la page <Icon name="arrow-right" size={14} />
-                </span>
-              </a>
+              </div>
             </li>
           ))
         }
@@ -276,15 +273,11 @@ void activites;
     text-decoration: none;
     transition: border-color 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
   }
-  .pro-card h3, .pro-card p, .pro-card__more { padding-inline: 8px; }
+  .pro-card h3, .pro-card p { padding-inline: 8px; }
   .pro-card h3 { margin-top: 8px; }
   .pro-card p { font-size: 0.875rem; }
   .pro-card__photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 170px; }
   .pro-card__photos .photo { border-radius: 10px; }
   .pro-card__photos.is-empty { display: grid; place-items: center; border-radius: 12px; background: rgb(255 255 255 / 0.04); grid-template-columns: 1fr; }
   .pro-card__photos :global(.pro-card__ring) { position: static; width: 96px; opacity: 0.4; }
-  .pro-card__more { display: inline-flex; gap: 6px; align-items: center; font-size: 0.8125rem; font-weight: 500; color: var(--green); }
-  @media (hover: hover) and (pointer: fine) {
-    .pro-card:hover { border-color: rgb(92 182 80 / 0.6); background: rgb(255 255 255 / 0.05); }
-  }
 </style>

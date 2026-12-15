@@ -133,6 +133,120 @@ const firstSocial = site.socials[0];
   .feed-gate__title { font-weight: 600; font-size: 1.0625rem; }
   .feed-gate__text { max-width: 52ch; color: var(--muted); font-size: 0.9375rem; margin-bottom: 8px; }
   .feed__live { min-height: 200px; }
+  /*
+   * Mur Arturin (page Actualités) : on remplace sa mise en page compacte par une grille de cartes.
+   * Les classes d'Arturin portent un suffixe aléatoire (« social-page--xxxx__post ») : on les cible
+   * par la fin de leur nom pour que le style tienne si Arturin le change.
+   */
+  .feed--grid .feed__live :global(#monsitemedia_social_wall) { width: 100%; }
+  .feed--grid .feed__live :global(#monsitemedia_social_wall *) { box-sizing: border-box; }
+  .feed--grid .feed__live :global(main) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    grid-auto-flow: dense;
+    gap: clamp(16px, 2vw, 28px);
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+  .feed--grid .feed__live :global([class*='__section']),
+  .feed--grid .feed__live :global([class*='__content']),
+  .feed--grid .feed__live :global([class*='__large-container']),
+  .feed--grid .feed__live :global([class*='__small-container']),
+  .feed--grid .feed__live :global([class*='__info']) {
+    display: contents !important;
+  }
+  .feed--grid .feed__live :global([class*='__post']) {
+    position: relative;
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 0 22px !important;
+    float: none !important;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: var(--radius);
+    background: var(--white) !important;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .feed--grid .feed__live :global([class*='__post']:hover) { transform: translateY(-3px); box-shadow: var(--shadow); }
+  }
+  /* La publication la plus récente en grand */
+  @media (min-width: 900px) {
+    .feed--grid .feed__live :global([class*='__large-container'] [class*='__post']) { grid-column: span 2; grid-row: span 2; }
+    .feed--grid .feed__live :global([class*='__large-container'] [class*='__pic']) { aspect-ratio: auto; flex: 1; min-height: 360px; }
+    .feed--grid .feed__live :global([class*='__large-container'] [class*='__title'] a) { font-size: 1.25rem; -webkit-line-clamp: 4; }
+  }
+  .feed--grid .feed__live :global([class*='__pic']) {
+    position: relative;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+    margin: 0 !important;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+  .feed--grid .feed__live :global([class*='__img']),
+  .feed--grid .feed__live :global([class*='__video']) {
+    position: absolute !important;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+  }
+  .feed--grid .feed__live :global([class*='__video'] video) { width: 100%; height: 100%; object-fit: cover; background: #000; }
+  /* Pastille du réseau social */
+  .feed--grid .feed__live :global([class*='__pic'] > .fa) {
+    position: absolute !important;
+    top: 12px !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: 2;
+    display: grid !important;
+    place-items: center;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    border-radius: 50%;
+    background: var(--white) !important;
+    box-shadow: var(--shadow-sm);
+    font-size: 15px !important;
+    line-height: 1 !important;
+    color: var(--green-ink) !important;
+  }
+  .feed--grid .feed__live :global([class*='__title']) { order: 2; margin: 0 !important; padding: 0 20px !important; }
+  .feed--grid .feed__live :global([class*='__title'] a) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font: 600 1rem/1.4 var(--font) !important;
+    color: var(--ink) !important;
+    text-decoration: none !important;
+  }
+  .feed--grid .feed__live :global([class*='__title'] a::after) { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .feed--grid .feed__live :global([class*='__date']) {
+    order: 1;
+    margin: 6px 0 0 !important;
+    padding: 0 20px !important;
+    font: 500 0.75rem/1.2 var(--font) !important;
+    color: var(--muted) !important;
+    text-transform: none !important;
+  }
+  .feed--grid .feed__live :global([class*='__date'] .fa) { font: inherit !important; }
+  .feed--grid .feed__live :global([class*='__date'] .fa::before) { content: none !important; }
+  .feed--grid .feed__live :global([class*='__desc']) { display: none !important; }
+  .feed--grid .feed__live :global([class*='__pagination']) { grid-column: 1 / -1; display: flex; justify-content: center; gap: 8px; }
+  .feed--grid .feed__live :global([class*='__pagination']:empty) { display: none; }
   .feed__consent { margin-top: 16px; font-size: 0.8125rem; color: var(--muted); }
   .feed__consent button { padding: 0; border: 0; background: none; font: inherit; color: var(--green-ink); text-decoration: underline; cursor: pointer; }
 </style>

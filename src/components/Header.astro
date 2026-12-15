@@ -16,15 +16,25 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
     <nav class="nav-desktop" aria-label="Navigation principale">
       <ul class="nav-desktop__list">
         <li class="nav-dd" data-dropdown>
-          <button
-            class:list={['nav-link', { 'is-active': isActive('/activites/') }]}
-            type="button"
-            aria-expanded="false"
-            aria-controls="menu-activites"
-            data-dropdown-toggle
-          >
-            Activités <Icon name="chevron-down" size={14} class="nav-dd__chevron" />
-          </button>
+          <div class="nav-dd__head">
+            <a
+              class:list={['nav-link', { 'is-active': isActive('/activites/') }]}
+              href="/activites/"
+              aria-current={path === '/activites/' ? 'page' : undefined}
+            >
+              Activités
+            </a>
+            <button
+              class="nav-dd__toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="menu-activites"
+              aria-label="Afficher la liste des activités"
+              data-dropdown-toggle
+            >
+              <Icon name="chevron-down" size={14} class="nav-dd__chevron" />
+            </button>
+          </div>
           <div class="nav-dd__panel" id="menu-activites" data-dropdown-panel>
             <ul>
               {
@@ -153,6 +163,22 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
   }
 
   .nav-dd { position: relative; }
+  .nav-dd__head { display: flex; align-items: center; }
+  .nav-dd__head .nav-link { padding-right: 2px; }
+  .nav-dd__toggle {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 40px;
+    margin-left: -2px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .nav-dd__toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .nav-dd :global(.nav-dd__chevron) { transition: transform 0.2s var(--ease-out); }
   .nav-dd.is-open :global(.nav-dd__chevron) { transform: rotate(180deg); }
   .nav-dd__panel {
