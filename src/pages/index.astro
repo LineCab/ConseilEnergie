@@ -5,6 +5,8 @@ import Icon from '../components/Icon.astro';
 import RingMotif from '../components/RingMotif.astro';
 import Gallery from '../components/Gallery.astro';
 import logoMitsubishi from '../assets/marques/mitsubishi-electric.svg';
+import logoHeiwa from '../assets/marques/heiwa.png';
+import logoAtlantic from '../assets/marques/atlantic.png';
 import SocialFeed from '../components/SocialFeed.astro';
 import { photo } from '../data/photos';
 import { site } from '../data/site';
@@ -56,10 +58,10 @@ const engagements = [
 
 // Logos des marques posées : déposer le fichier dans src/assets/marques/ et l'importer ici.
 // Sans logo, le nom de la marque s'affiche en texte.
-const marques: { name: string; logo?: ImageMetadata }[] = [
+const marques: { name: string; logo?: ImageMetadata; size?: 'tall' | 'wide' }[] = [
   { name: 'Mitsubishi Electric', logo: logoMitsubishi },
-  { name: 'Heiwa' },
-  { name: 'Atlantic' },
+  { name: 'Heiwa', logo: logoHeiwa, size: 'tall' },
+  { name: 'Atlantic', logo: logoAtlantic, size: 'wide' },
 ];
 
 const realisations = [
@@ -96,12 +98,11 @@ const heroSmall = photo('installation-groupe-toiture');
         </p>
         <div class="hero__ctas">
           <a class="btn" href="/contact/">Demander un devis gratuit <Icon name="arrow-right" size={16} class="arrow" /></a>
-          <a class="btn btn--secondary" href="#realisations">Voir nos réalisations <Icon name="arrow-right" size={16} class="arrow" /></a>
         </div>
       </div>
       <div class="hero__media">
         <div class="photo hero__main">
-          <Image src={heroMain.src} alt={heroMain.alt} widths={[480, 720, 1000]} sizes="(min-width: 1024px) 520px, 92vw" loading="eager" fetchpriority="high" />
+          <Image src={heroMain.src} alt={heroMain.alt} style="object-position: 78% 30%" widths={[480, 720, 1000]} sizes="(min-width: 1024px) 520px, 92vw" loading="eager" fetchpriority="high" />
         </div>
         <div class="photo hero__small">
           <Image src={heroSmall.src} alt={heroSmall.alt} widths={[320, 480]} sizes="(min-width: 1024px) 240px, 40vw" />
@@ -197,7 +198,7 @@ const heroSmall = photo('installation-groupe-toiture');
           marques.map((m) => (
             <li>
               {m.logo ? (
-                <img class="marques__logo" src={m.logo.src} width={m.logo.width} height={m.logo.height} alt={m.name} loading="lazy" decoding="async" />
+                <img class:list={['marques__logo', m.size && `marques__logo--${m.size}`]} src={m.logo.src} width={m.logo.width} height={m.logo.height} alt={m.name} loading="lazy" decoding="async" />
               ) : (
                 <span class="marques__name">{m.name}</span>
               )}
@@ -286,8 +287,8 @@ const heroSmall = photo('installation-groupe-toiture');
   }
   .hero__badge {
     position: absolute;
-    top: 12px;
-    left: 12px;
+    right: 12px;
+    bottom: 12px;
     z-index: 2;
     display: flex;
     align-items: center;
@@ -301,15 +302,18 @@ const heroSmall = photo('installation-groupe-toiture');
     color: var(--ink);
     white-space: nowrap;
   }
+  .hero__badge-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--green); }
   @media (min-width: 640px) {
-    /* à cheval sur le bord gauche de la grande photo */
-    .hero__badge { top: 72px; left: 72px; transform: translateX(-50%); }
+    /* en bas à droite, à cheval sur les bords droit et bas de la grande photo (maquette) */
+    .hero__badge { right: 0; bottom: 48px; transform: translate(16px, 50%); }
   }
-  .hero__badge-dot { width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--green); }
+  @media (min-width: 1024px) {
+    .hero__badge { gap: 14px; padding: 16px 24px 16px 18px; border-radius: 16px; font-size: 1rem; transform: translate(32px, 50%); }
+    .hero__badge-dot { width: 30px; height: 30px; border-width: 7px; }
+  }
   @media (max-width: 639px) {
     .hero__small { display: none; }
     .hero__media { padding: 0; }
-    .hero__badge { top: 12px; left: 12px; }
     .hero__main { aspect-ratio: 4 / 3.2; }
   }
 
@@ -427,6 +431,8 @@ const heroSmall = photo('installation-groupe-toiture');
     gap: 32px clamp(40px, 8vw, 112px);
   }
   .marques__logo { display: block; width: auto; height: clamp(40px, 5vw, 56px); }
+  .marques__logo--tall { height: clamp(64px, 8vw, 88px); }
+  .marques__logo--wide { height: clamp(30px, 3.6vw, 42px); }
   .marques__name { font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem); font-weight: 600; letter-spacing: 0.02em; color: #8a8a84; text-transform: uppercase; }
 
   /* Engagements */
