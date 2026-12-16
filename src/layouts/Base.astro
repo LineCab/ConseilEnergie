@@ -47,7 +47,7 @@ const {
   pageType = Astro.url.pathname === '/contact/' ? 'ContactPage' : 'WebPage',
 } = Astro.props;
 
-const fullTitle = title === site.name ? `${site.name} · Climatisation et pompes à chaleur à Montech` : `${title} · ${site.name}`;
+const fullTitle = title === site.name ? `${site.name} - Climatisation et pompe à chaleur à Montech` : `${title} - ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = await getImage({ src: photo(ogImage).src, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
 const ogUrl = new URL(og.src, Astro.site).href;

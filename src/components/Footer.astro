@@ -23,14 +23,14 @@ const year = new Date().getFullYear();
       </div>
 
       <nav class="site-footer__col" aria-labelledby="f-activites">
-        <h2 id="f-activites">Activités</h2>
+        <p class="site-footer__title" id="f-activites">Activités</p>
         <ul>
           {activites.map((a) => <li><a href={`/activites/${a.slug}/`}>{a.label}</a></li>)}
         </ul>
       </nav>
 
       <nav class="site-footer__col" aria-labelledby="f-entreprise">
-        <h2 id="f-entreprise">L’entreprise</h2>
+        <p class="site-footer__title" id="f-entreprise">L’entreprise</p>
         <ul>
           <li><a href="/conseil-energie/">Conseil énergie</a></li>
           <li><a href="/activites/">Réalisations</a></li>
@@ -40,7 +40,7 @@ const year = new Date().getFullYear();
       </nav>
 
       <div class="site-footer__col">
-        <h2>Nous joindre</h2>
+        <p class="site-footer__title">Nous joindre</p>
         <ul>
           <li><a class="site-footer__phone" href={site.phoneHref}>{site.phone}</a></li>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
@@ -101,7 +101,7 @@ const year = new Date().getFullYear();
   .site-footer__brand { display: grid; gap: 20px; align-content: start; max-width: 340px; }
   .site-footer__brand p { line-height: 1.65; }
   .chip--green { background: transparent; border-color: rgb(92 182 80 / 0.6); color: var(--green); font-size: 0.75rem; min-height: 28px; }
-  .site-footer h2 { color: var(--white); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; margin-bottom: 18px; }
+  .site-footer__title { color: var(--white); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; margin-bottom: 18px; }
   .site-footer__col ul { display: grid; gap: 10px; }
   .site-footer a { color: #d9d9d3; text-decoration: none; transition: color 0.2s var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {

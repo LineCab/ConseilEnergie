@@ -91,7 +91,8 @@ const heroSmall = photo('installation-groupe-toiture');
   <section class="hero">
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1>Votre confort toute l’année, installé près de chez vous.</h1>
+        <h1 class="h1-kicker">{site.name}, installateur de climatisation et pompes à chaleur à Montech</h1>
+        <h2 class="title-display">Votre confort toute l’année, installé près de chez vous.</h2>
         <p class="lead">
           Climatisation, pompes à chaleur, ballons thermodynamiques et panneaux photovoltaïques pour les particuliers et
           les professionnels de Montech, Montauban et Toulouse.
@@ -268,7 +269,7 @@ const heroSmall = photo('installation-groupe-toiture');
     .hero__grid { grid-template-columns: minmax(0, 554fr) minmax(0, 588fr); gap: 72px; }
   }
   .hero__text { display: grid; gap: 24px; justify-items: start; }
-  .hero h1 { max-width: 13ch; }
+  .hero .title-display { max-width: 13ch; }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
   .hero__media { position: relative; padding: 0 0 40px 0; }
   @media (min-width: 640px) {

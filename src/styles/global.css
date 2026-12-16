@@ -118,6 +118,27 @@ ul { margin: 0; padding: 0; list-style: none; }
   letter-spacing: 0.01em;
 }
 .section--dark .eyebrow { color: var(--green); }
+/* Titres SEO : un seul h1 par page, qui porte le nom de l'entreprise.
+   .h1-kicker : h1 affiché comme un surtitre au-dessus d'une grande accroche (h2.title-display).
+   .h1-brand  : suffixe « – Conseil Énergie » affiché sous le titre principal. */
+.h1-kicker {
+  font-size: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--green-ink);
+  margin-bottom: 14px;
+  text-wrap: balance;
+}
+.title-display { font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem); }
+.h1-brand {
+  display: block;
+  margin-top: 0.45em;
+  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
 .section-head { display: grid; gap: 16px; margin-bottom: clamp(32px, 4vw, 48px); }
 .text-green { color: var(--green-ink); }
 .section--dark .text-green { color: var(--green); }

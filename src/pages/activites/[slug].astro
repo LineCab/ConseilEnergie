@@ -51,7 +51,7 @@ const faqLd = a.faq.length
     }
   : null;
 ---
-<Base title={a.title} description={`${a.summary} Conseil Énergie, installateur RGE à Montech, Montauban et Toulouse. Devis gratuit.`} devisEquipement={a.formValue} ogImage={heroMain} schema={faqLd ? [serviceLd, faqLd] : [serviceLd]}>
+<Base title={a.metaTitle} breadcrumb={[{ name: 'Accueil', url: new URL('/', Astro.site).href }, { name: 'Nos activités', url: new URL('/activites/', Astro.site).href }, { name: a.title, url: pageUrl }]} description={`${a.summary} Installateur RGE près de Montauban et Toulouse, devis gratuit.`} devisEquipement={a.formValue} ogImage={heroMain} schema={faqLd ? [serviceLd, faqLd] : [serviceLd]}>
 
   <section class="hero">
     <div class:list={['container', 'hero__grid', { 'hero__grid--solo': !heroMain }]}>
@@ -62,7 +62,7 @@ const faqLd = a.faq.length
             <li aria-current="page">{a.label}</li>
           </ol>
         </nav>
-        <h1>{a.title}</h1>
+        <h1>{a.title}<span class="h1-brand"><span class="visually-hidden"> - </span>{site.name}</span></h1>
         <p class="lead">{a.intro}</p>
         <a class="btn" href={devisHref}>Mon devis gratuit <Icon name="arrow-right" size={16} class="arrow" /></a>
       </div>
@@ -219,6 +219,7 @@ const faqLd = a.faq.length
   .crumbs a { color: inherit; text-decoration: none; }
   .crumbs a:hover { color: var(--green-ink); }
   .hero h1 { max-width: 14ch; }
+  .hero h1 .h1-brand { max-width: none; }
   .hero__photos { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; height: clamp(300px, 40vw, 484px); }
   .hero__main { grid-row: 1 / span 2; }
   .hero__photos--1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
