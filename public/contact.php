@@ -161,17 +161,42 @@ function encodeHeader(string $s): string
     return '=?UTF-8?B?' . base64_encode($s) . '?=';
 }
 
-function sendMail(string $to, string $subject, string $body, string $replyTo = ''): bool
+function sendMail(string $to, string $subject, string $body, string $replyTo = '', string $html = ''): bool
 {
     $headers = [
         'From: ' . encodeHeader(FROM_NAME) . ' <' . FROM_EMAIL . '>',
         'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
         'X-Mailer: conseilenergie.pro',
     ];
     if ($replyTo !== '') {
         $headers[] = 'Reply-To: ' . $replyTo;
+    }
+    // Texte seul, ou texte + HTML (les messageries choisissent la version qu'elles savent afficher).
+    // Base64 : aucune ligne trop longue pour SMTP, quels que soient les accents ou la longueur du message.
+    $b64 = fn (string $t): string => rtrim(chunk_split(base64_encode($t), 76, "\r\n"));
+    if ($html === '') {
+        $headers[] = 'Content-Type: text/plain; charset=UTF-8';
+        $headers[] = 'Content-Transfer-Encoding: base64';
+        $body = $b64($body);
+    } else {
+        $boundary = 'ce-' . bin2hex(random_bytes(12));
+        $headers[] = 'Content-Type: multipart/alternative; boundary="' . $boundary . '"';
+        $body = implode("\r\n", [
+            'This is a multi-part message in MIME format.',
+            '',
+            '--' . $boundary,
+            'Content-Type: text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding: base64',
+            '',
+            $b64($body),
+            '--' . $boundary,
+            'Content-Type: text/html; charset=UTF-8',
+            'Content-Transfer-Encoding: base64',
+            '',
+            $b64($html),
+            '--' . $boundary . '--',
+            '',
+        ]);
     }
     // Docker : envoi par un serveur SMTP (variables SMTP_*). OVH : fonction mail() de l'hébergement.
     if ((string) getenv('SMTP_HOST') !== '') {
@@ -287,7 +312,7 @@ function smtpSend(string $to, string $subject, string $body, array $headers, ?st
             'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . substr(strrchr(FROM_EMAIL, '@'), 1) . '>',
         ]);
         $data = implode("\r\n", $message) . "\r\n\r\n"
-            . preg_replace('/^\./m', '..', str_replace(["\r\n", "\r", "\n"], "\r\n", $body));
+            . preg_replace('/^\./m', '..', preg_replace('/\r\n|\r|\n/', "\r\n", $body));
         $ok = $cmd('MAIL FROM:<' . FROM_EMAIL . '>', [250])
             && $cmd('RCPT TO:<' . $to . '>', [250, 251], 'RCPT TO')
             && $cmd('DATA', [354])
@@ -299,6 +324,56 @@ function smtpSend(string $to, string $subject, string $body, array $headers, ?st
 }
 
 $fullName = $prenom . ' ' . $nom;
+$echeanceTxt = $echeance !== '' ? $echeance : 'Non précisée';
+$telHref = 'tel:' . preg_replace('/[^0-9+]/', '', $telephone);
+
+// ---- Modèles d'e-mails ------------------------------------------------------
+function h(string $s): string
+{
+    return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
+/** Cadre commun : en-tête au logo texte, carte blanche, pied de page. Styles en ligne pour les messageries. */
+function mailLayout(string $preheader, string $content): string
+{
+    $font = "font-family:Poppins,'Segoe UI',Helvetica,Arial,sans-serif;";
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<meta name="color-scheme" content="light"><title>Conseil Énergie</title></head>'
+        . '<body style="margin:0;padding:0;background:#F5F4EF;">'
+        . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . h($preheader) . '</div>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F4EF;"><tr><td align="center" style="padding:32px 16px;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">'
+        // En-tête : logo hébergé sur le site (texte de secours si les images sont bloquées)
+        . '<tr><td style="padding:0 8px 20px;' . $font . '">'
+        . '<a href="https://conseilenergie.pro" style="text-decoration:none;">'
+        . '<img src="https://conseilenergie.pro/mail/logo-conseil-energie.png" width="180" height="60" alt="Conseil Énergie" '
+        . 'style="display:block;width:180px;height:auto;border:0;' . $font . 'font-size:18px;font-weight:700;color:#373737;"></a>'
+        . '</td></tr>'
+        // Carte
+        . '<tr><td style="background:#FFFFFF;border-radius:20px;padding:36px 32px;' . $font . 'color:#242424;font-size:15px;line-height:24px;">'
+        . $content
+        . '</td></tr>'
+        // Pied
+        . '<tr><td style="padding:24px 8px 0;' . $font . 'font-size:12px;line-height:19px;color:#6b6b66;">'
+        . 'Conseil Énergie · Climatisation, pompes à chaleur, eau chaude et solaire<br>'
+        . 'Montech · Montauban · Toulouse · <a href="tel:+33784166575" style="color:#357A2D;text-decoration:none;">' . h(PHONE) . '</a> · '
+        . '<a href="https://conseilenergie.pro" style="color:#357A2D;text-decoration:none;">conseilenergie.pro</a>'
+        . '</td></tr>'
+        . '</table></td></tr></table></body></html>';
+}
+
+/** Tableau libellé / valeur. @param array<string,string> $rows (valeurs déjà échappées) */
+function mailRows(array $rows): string
+{
+    $out = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">';
+    foreach ($rows as $label => $value) {
+        $out .= '<tr><td style="padding:10px 0;border-bottom:1px solid #EDEBE4;width:38%;vertical-align:top;font-size:13px;color:#6b6b66;">' . h($label) . '</td>'
+            . '<td style="padding:10px 0;border-bottom:1px solid #EDEBE4;vertical-align:top;font-size:14px;font-weight:600;color:#242424;">' . $value . '</td></tr>';
+    }
+    return $out . '</table>';
+}
+
+// ---- Demande envoyée à l'entreprise ------------------------------------------
 $lines = [
     'Nouvelle demande depuis le site conseilenergie.pro',
     '',
@@ -308,7 +383,7 @@ $lines = [
     'Code postal : ' . $codePostal,
     'Type de projet : ' . $typeProjet,
     'Équipement : ' . $equipement,
-    'Échéance : ' . ($echeance !== '' ? $echeance : 'non précisée'),
+    'Échéance : ' . $echeanceTxt,
     '',
     'Message :',
     $message !== '' ? $message : '(aucun message)',
@@ -316,19 +391,39 @@ $lines = [
     '—',
     'Envoyé le ' . date('d/m/Y à H:i') . '. Répondez directement à cet e-mail pour écrire au client.',
 ];
+$link = 'color:#357A2D;text-decoration:none;';
+$htmlDemande = mailLayout(
+    $fullName . ' · ' . $equipement . ' · ' . $codePostal,
+    '<h1 style="margin:0 0 4px;font-size:24px;line-height:32px;font-weight:700;color:#242424;">' . h($fullName) . '</h1>'
+    . '<p style="margin:0 0 20px;color:#6b6b66;">' . h($equipement) . ' · ' . h($typeProjet) . '</p>'
+    . mailRows([
+        'Téléphone'      => '<a href="' . h($telHref) . '" style="' . $link . '">' . h($telephone) . '</a>',
+        'E-mail'         => '<a href="mailto:' . h($email) . '" style="' . $link . '">' . h($email) . '</a>',
+        'Code postal'    => h($codePostal),
+        'Type de projet' => h($typeProjet),
+        'Équipement'     => h($equipement),
+        'Échéance'       => h($echeanceTxt),
+    ])
+    . '<p style="margin:24px 0 8px;font-size:13px;color:#6b6b66;">Message</p>'
+    . '<div style="background:#F5F4EF;border-radius:14px;padding:16px 18px;font-size:14px;line-height:22px;color:#242424;">'
+    . ($message !== '' ? nl2br(h($message)) : '<span style="color:#8a8a84;">Aucun message</span>')
+    . '</div>'
+    . '<p style="margin:24px 0 0;font-size:12px;color:#8a8a84;">Reçue le ' . date('d/m/Y à H:i') . ' depuis le formulaire du site. Répondre à cet e-mail écrit directement au client.</p>'
+);
 
 $sent = sendMail(
     TO_EMAIL,
     'Demande de devis : ' . $equipement . ' · ' . $fullName . ' (' . $codePostal . ')',
     implode("\n", $lines),
-    $email
+    $email,
+    $htmlDemande
 );
 
 if (!$sent) {
     respond(false, 'L’envoi n’a pas fonctionné. Réessayez dans un instant, ou appelez-nous au ' . PHONE . '.', 500);
 }
 
-// Accusé de réception au client
+// ---- Accusé de réception au client -------------------------------------------
 $ack = [
     'Bonjour ' . $prenom . ',',
     '',
@@ -347,6 +442,27 @@ $ack = [
     'Conseil Énergie · Montech',
     'https://conseilenergie.pro',
 ];
-sendMail($email, 'Nous avons bien reçu votre demande', implode("\n", $ack), TO_EMAIL);
+$htmlAck = mailLayout(
+    'Nous avons bien reçu votre demande et vous recontactons rapidement.',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td align="center">'
+    . '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+    . '<td align="center" valign="middle" style="width:56px;height:56px;border-radius:50%;background:#5CB650;text-align:center;vertical-align:middle;font-size:28px;line-height:56px;font-weight:700;color:#FFFFFF;">&#10003;</td>'
+    . '</tr></table></td></tr></table>'
+    . '<h1 style="margin:0 0 12px;font-size:24px;line-height:32px;font-weight:700;color:#242424;">Merci ' . h($prenom) . ', votre demande est bien arrivée.</h1>'
+    . '<p style="margin:0 0 24px;color:#373737;">Nous l’étudions et nous vous recontactons rapidement, du lundi au vendredi entre 8h et 18h. Le devis est gratuit et sans engagement.</p>'
+    . '<p style="margin:0 0 4px;font-size:13px;color:#6b6b66;">Votre demande</p>'
+    . mailRows([
+        'Type de projet' => h($typeProjet),
+        'Équipement'     => h($equipement),
+        'Code postal'    => h($codePostal),
+        'Échéance'       => h($echeanceTxt),
+    ])
+    . '<div style="margin:28px 0 0;padding:20px 22px;border-radius:16px;background:#373737;color:#C9C9C2;">'
+    . '<p style="margin:0 0 4px;font-size:13px;">Besoin urgent ?</p>'
+    . '<a href="tel:+33784166575" style="font-size:22px;font-weight:700;color:#FFFFFF;text-decoration:none;">' . h(PHONE) . '</a>'
+    . '</div>'
+    . '<p style="margin:28px 0 0;">À bientôt,<br><strong>David et Mikhail</strong><br><span style="color:#6b6b66;">Conseil Énergie, Montech</span></p>'
+);
+sendMail($email, 'Nous avons bien reçu votre demande', implode("\n", $ack), TO_EMAIL, $htmlAck);
 
 respond(true);

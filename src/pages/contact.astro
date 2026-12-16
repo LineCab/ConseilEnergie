@@ -125,7 +125,7 @@ const echeances = ['Dès que possible', 'Dans les 3 prochains mois', 'Dans les 6
             <h2>Merci, votre demande est bien partie.</h2>
             <p>
               Un e-mail de confirmation vient de vous être envoyé. Nous vous recontactons du lundi au vendredi, entre 8h
-              et 18h. Besoin urgent ? Appelez le <a href={site.phoneHref}>{site.phone}</a>.
+              et 18h. Besoin urgent&nbsp;? Appelez le <a href={site.phoneHref}>{site.phone}</a>.
             </p>
             <a class="btn btn--secondary" href="/">Retour à l’accueil <Icon name="arrow-right" size={16} class="arrow" /></a>
           </div>
@@ -169,6 +169,7 @@ const echeances = ['Dès que possible', 'Dans les 3 prochains mois', 'Dans les 6
 
   .form-card { padding: clamp(20px, 4vw, 40px); }
   .form { display: grid; gap: 18px; }
+  .form[hidden] { display: none; }
   .form__row { display: grid; gap: 18px; }
   @media (min-width: 640px) {
     .form__row { grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -315,6 +316,7 @@ const echeances = ['Dès que possible', 'Dans les 3 prochains mois', 'Dans les 6
         const data = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !data.ok) throw new Error(data.error || 'Erreur');
         form.hidden = true;
+        document.querySelector<HTMLElement>('.contact__head .lead')?.setAttribute('hidden', '');
         sent.hidden = false;
         sent.focus();
         sent.scrollIntoView({ block: 'center' });
