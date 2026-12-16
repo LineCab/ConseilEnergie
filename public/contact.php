@@ -175,8 +175,9 @@ function sendMail(string $to, string $subject, string $body, string $replyTo = '
     }
     // Docker : envoi par un serveur SMTP (variables SMTP_*). OVH : fonction mail() de l'hébergement.
     if ((string) getenv('SMTP_HOST') !== '') {
+        $error = '';
         $ok = smtpSend($to, encodeHeader($subject), $body, $headers, $error);
-        mailLog($ok ? 'envoyé' : 'ÉCHEC ' . $error, $to);
+        mailLog($ok ? 'envoyé' : 'ÉCHEC ' . ($error !== '' ? $error : 'raison inconnue'), $to);
         return $ok;
     }
     return mail($to, encodeHeader($subject), $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
@@ -204,8 +205,17 @@ function mailLog(string $status, string $to): void
 function smtpSend(string $to, string $subject, string $body, array $headers, ?string &$error = null): bool
 {
     $host     = (string) getenv('SMTP_HOST');
-    $security = strtolower((string) (getenv('SMTP_SECURITY') ?: 'starttls'));
-    $port     = (int) (getenv('SMTP_PORT') ?: ($security === 'tls' ? 465 : ($security === 'none' ? 25 : 587)));
+    $security = strtolower(trim((string) getenv('SMTP_SECURITY')));
+    $port     = (int) getenv('SMTP_PORT');
+    // « ssl », « tls », « smtps » : TLS dès la connexion (port 465). « starttls » : port 587. « none » : sans chiffrement.
+    if (in_array($security, ['ssl', 'tls', 'smtps', 'implicit'], true)) {
+        $security = 'tls';
+    } elseif (!in_array($security, ['starttls', 'none'], true)) {
+        $security = $port === 465 ? 'tls' : ($port === 25 ? 'none' : 'starttls');
+    }
+    if ($port === 0) {
+        $port = $security === 'tls' ? 465 : ($security === 'none' ? 25 : 587);
+    }
     $user     = (string) getenv('SMTP_USER');
     $pass     = (string) getenv('SMTP_PASSWORD');
     $error    = '';
@@ -214,7 +224,8 @@ function smtpSend(string $to, string $subject, string $body, array $headers, ?st
     $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
     $fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
     if (!$fp) {
-        $error = "connexion impossible à $host:$port ($errstr)";
+        $detail = trim($errstr) !== '' ? "$errno $errstr" : (string) (error_get_last()['message'] ?? 'raison inconnue');
+        $error = "connexion impossible à $remote ($detail)";
         return false;
     }
     stream_set_timeout($fp, 20);
@@ -227,10 +238,17 @@ function smtpSend(string $to, string $subject, string $body, array $headers, ?st
                 break;
             }
         }
+        if ($data === '') {
+            $meta = stream_get_meta_data($fp);
+            $data = !empty($meta['timed_out']) ? '(pas de réponse du serveur, délai dépassé)' : '(connexion fermée par le serveur)';
+        }
         return [(int) substr($data, 0, 3), $data];
     };
     $cmd = function (string $line, array $expect, ?string $label = null) use ($fp, $read, &$error): bool {
-        fwrite($fp, $line . "\r\n");
+        if (@fwrite($fp, $line . "\r\n") === false) {
+            $error = ($label ?? strtok($line, ' ')) . ' → écriture impossible (connexion coupée)';
+            return false;
+        }
         [$code, $data] = $read();
         if (!in_array($code, $expect, true)) {
             // Jamais d'identifiant, de mot de passe ni de contenu de message dans le journal
@@ -242,11 +260,20 @@ function smtpSend(string $to, string $subject, string $body, array $headers, ?st
     };
 
     $ehlo = 'EHLO ' . substr((string) strrchr(FROM_EMAIL, '@'), 1);
-    $ok = $read()[0] === 220 && $cmd($ehlo, [250]);
+    [$code, $greeting] = $read();
+    if ($code !== 220) {
+        $error = "accueil du serveur ($remote, sécurité $security) → " . trim($greeting);
+        $ok = false;
+    } else {
+        $ok = $cmd($ehlo, [250]);
+    }
     if ($ok && $security === 'starttls') {
-        $ok = $cmd('STARTTLS', [220])
-            && stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)
-            && $cmd($ehlo, [250]);
+        $ok = $cmd('STARTTLS', [220]);
+        if ($ok && !@stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
+            $error = 'STARTTLS → échec de la négociation TLS';
+            $ok = false;
+        }
+        $ok = $ok && $cmd($ehlo, [250]);
     }
     if ($ok && $user !== '') {
         $ok = $cmd('AUTH LOGIN', [334]) && $cmd(base64_encode($user), [334], 'identifiant SMTP')
