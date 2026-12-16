@@ -14,6 +14,7 @@ import ActionBar from '../components/ActionBar.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import { site } from '../data/site';
 import { photo } from '../data/photos';
+import { organizationLd, websiteLd, breadcrumbLd, ORG_ID, WEBSITE_ID, type Crumb } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -23,7 +24,15 @@ interface Props {
   /** Équipement pré-sélectionné dans le formulaire depuis la bannière */
   devisEquipement?: string;
   ogImage?: string;
+  /** Texte alternatif de l'image de partage (par défaut : le texte de la photo) */
+  ogImageAlt?: string;
   noindex?: boolean;
+  /** Fil d'Ariane (données structurées). Par défaut : déduit de l'adresse de la page. */
+  breadcrumb?: Crumb[];
+  /** Données structurées propres à la page (Service, FAQPage…), ajoutées au graphe JSON-LD */
+  schema?: Record<string, unknown>[];
+  /** Type schema.org de la page (WebPage, AboutPage, ContactPage, CollectionPage…) */
+  pageType?: string;
 }
 const {
   title,
@@ -31,7 +40,11 @@ const {
   devis = true,
   devisEquipement,
   ogImage = 'split-escalier-pierre',
+  ogImageAlt,
   noindex = false,
+  breadcrumb,
+  schema = [],
+  pageType = Astro.url.pathname === '/contact/' ? 'ContactPage' : 'WebPage',
 } = Astro.props;
 
 const fullTitle = title === site.name ? `${site.name} · Climatisation et pompes à chaleur à Montech` : `${title} · ${site.name}`;
@@ -39,23 +52,43 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = await getImage({ src: photo(ogImage).src, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
 const ogUrl = new URL(og.src, Astro.site).href;
 
+const ogAlt = ogImageAlt ?? photo(ogImage).alt;
+const home = new URL('/', Astro.site).href;
+
+// Fil d'Ariane déduit de l'adresse : / → aucune ; /contact/ → Accueil › Contact ;
+// /activites/climatisation/ → Accueil › Nos activités › Climatisation réversible
+const path = Astro.url.pathname;
+const crumbs: Crumb[] =
+  breadcrumb ??
+  (path === '/'
+    ? []
+    : [
+        { name: 'Accueil', url: home },
+        ...(path.startsWith('/activites/') && path !== '/activites/'
+          ? [{ name: 'Nos activités', url: new URL('/activites/', Astro.site).href }]
+          : []),
+        { name: title, url: canonical },
+      ]);
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'HVACBusiness',
-  name: site.name,
-  url: site.url,
-  telephone: '+33784166575',
-  email: site.email,
-  foundingDate: String(site.founded),
-  address: { '@type': 'PostalAddress', addressLocality: 'Montech', postalCode: '82700', addressCountry: 'FR' },
-  areaServed: site.area.map((c) => ({ '@type': 'City', name: c })),
-  openingHoursSpecification: [
+  '@graph': [
+    organizationLd(),
+    websiteLd(),
     {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '08:00',
-      closes: '18:00',
+      '@type': pageType,
+      '@id': `${canonical}#page`,
+      url: canonical,
+      name: fullTitle,
+      description,
+      inLanguage: 'fr-FR',
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': ORG_ID },
+      primaryImageOfPage: { '@type': 'ImageObject', url: ogUrl, width: 1200, height: 630 },
+      ...(crumbs.length ? { breadcrumb: { '@id': `${canonical}#fil-ariane` } } : {}),
     },
+    ...(crumbs.length ? [breadcrumbLd(crumbs, canonical)] : []),
+    ...schema,
   ],
 };
 ---
@@ -67,9 +100,18 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+    <meta name="author" content={site.name} />
+    <meta name="geo.region" content="FR-82" />
+    <meta name="geo.placename" content="Montech" />
+    <link rel="alternate" hreflang="fr-FR" href={canonical} />
+    <link rel="alternate" type="text/plain" title="Résumé pour les IA (llms.txt)" href="/llms.txt" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#F5F4EF" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin />
 
@@ -80,7 +122,16 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:secure_url" content={ogUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:image:alt" content={ogAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>document.documentElement.classList.add('js');</script>

@@ -28,12 +28,20 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_URI} !/$
   RewriteRule ^(.*)$ /$1/ [L,R=301]
 
+  # Plan du site : /sitemap.xml sert le plan généré par Astro (sitemap-0.xml)
+  RewriteRule ^sitemap\.xml$ /sitemap-0.xml [L]
+
   # Anciennes adresses du site WordPress -> nouvelles pages.
   # À compléter avec la liste exacte des anciennes URL (voir la pull request).
   # RewriteRule ^ancienne-page/?$ /nouvelle-page/ [L,R=301]
   RewriteRule ^wp-admin(/.*)?$ / [L,R=301]
   RewriteRule ^wp-login\.php$ / [L,R=301]
 </IfModule>
+
+# Types de fichiers du référencement
+AddType application/manifest+json .webmanifest
+AddDefaultCharset utf-8
+AddCharset utf-8 .txt .xml .webmanifest
 
 # Sécurité
 <IfModule mod_headers.c>
@@ -42,6 +50,10 @@ ErrorDocument 404 /404.html
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always set Strict-Transport-Security "max-age=31536000"
+  # Le script du formulaire ne doit jamais apparaître dans les résultats de recherche
+  <FilesMatch "^contact\.php$">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </FilesMatch>
 </IfModule>
 
 # Cache : fichiers versionnés d'Astro (/_astro/) gardés 1 an, pages HTML toujours revalidées
@@ -50,6 +62,9 @@ ErrorDocument 404 /404.html
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType image/webp "access plus 1 year"
   ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType text/plain "access plus 1 day"
+  ExpiresByType application/xml "access plus 1 day"
   ExpiresByType image/svg+xml "access plus 1 month"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
@@ -58,5 +73,5 @@ ErrorDocument 404 /404.html
 
 # Compression
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/xml application/xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/manifest+json application/javascript application/json image/svg+xml text/xml application/xml
 </IfModule>
