@@ -343,12 +343,12 @@ function mailLayout(string $preheader, string $content): string
         . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . h($preheader) . '</div>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F4EF;"><tr><td align="center" style="padding:32px 16px;">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">'
-        // En-tête
+        // En-tête : logo hébergé sur le site (texte de secours si les images sont bloquées)
         . '<tr><td style="padding:0 8px 20px;' . $font . '">'
-        . '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
-        . '<td style="width:34px;height:34px;border:5px solid #5CB650;border-radius:50%;"></td>'
-        . '<td style="padding-left:12px;' . $font . 'font-size:15px;line-height:16px;font-weight:700;letter-spacing:.5px;color:#373737;">CONSEIL<br><span style="color:#5CB650;">ÉNERGIE</span></td>'
-        . '</tr></table></td></tr>'
+        . '<a href="https://conseilenergie.pro" style="text-decoration:none;">'
+        . '<img src="https://conseilenergie.pro/mail/logo-conseil-energie.png" width="180" height="60" alt="Conseil Énergie" '
+        . 'style="display:block;width:180px;height:auto;border:0;' . $font . 'font-size:18px;font-weight:700;color:#373737;"></a>'
+        . '</td></tr>'
         // Carte
         . '<tr><td style="background:#FFFFFF;border-radius:20px;padding:36px 32px;' . $font . 'color:#242424;font-size:15px;line-height:24px;">'
         . $content
@@ -360,17 +360,6 @@ function mailLayout(string $preheader, string $content): string
         . '<a href="https://conseilenergie.pro" style="color:#357A2D;text-decoration:none;">conseilenergie.pro</a>'
         . '</td></tr>'
         . '</table></td></tr></table></body></html>';
-}
-
-/** Bouton « pilule » compatible messageries (table + lien). */
-function mailButton(string $href, string $label, bool $primary = true): string
-{
-    $bg = $primary ? '#5CB650' : '#FFFFFF';
-    $border = $primary ? '#5CB650' : '#D5D3CA';
-    return '<table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;margin:0 8px 8px 0;"><tr>'
-        . '<td style="background:' . $bg . ';border:1px solid ' . $border . ';border-radius:999px;">'
-        . '<a href="' . h($href) . '" style="display:inline-block;padding:12px 22px;font-family:Poppins,\'Segoe UI\',Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#242424;text-decoration:none;">'
-        . h($label) . '</a></td></tr></table>';
 }
 
 /** Tableau libellé / valeur. @param array<string,string> $rows (valeurs déjà échappées) */
@@ -405,11 +394,8 @@ $lines = [
 $link = 'color:#357A2D;text-decoration:none;';
 $htmlDemande = mailLayout(
     $fullName . ' · ' . $equipement . ' · ' . $codePostal,
-    '<p style="margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#357A2D;">Nouvelle demande de devis</p>'
-    . '<h1 style="margin:0 0 4px;font-size:24px;line-height:32px;font-weight:700;color:#242424;">' . h($fullName) . '</h1>'
-    . '<p style="margin:0 0 24px;color:#6b6b66;">' . h($equipement) . ' · ' . h($typeProjet) . '</p>'
-    . mailButton($telHref, 'Appeler ' . $prenom) . mailButton('mailto:' . $email, 'Répondre par e-mail', false)
-    . '<div style="height:20px;"></div>'
+    '<h1 style="margin:0 0 4px;font-size:24px;line-height:32px;font-weight:700;color:#242424;">' . h($fullName) . '</h1>'
+    . '<p style="margin:0 0 20px;color:#6b6b66;">' . h($equipement) . ' · ' . h($typeProjet) . '</p>'
     . mailRows([
         'Téléphone'      => '<a href="' . h($telHref) . '" style="' . $link . '">' . h($telephone) . '</a>',
         'E-mail'         => '<a href="mailto:' . h($email) . '" style="' . $link . '">' . h($email) . '</a>',
@@ -458,8 +444,10 @@ $ack = [
 ];
 $htmlAck = mailLayout(
     'Nous avons bien reçu votre demande et vous recontactons rapidement.',
-    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr>'
-    . '<td style="width:44px;height:44px;border-radius:50%;background:#5CB650;text-align:center;font-size:22px;font-weight:700;color:#242424;">✓</td></tr></table>'
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td align="center">'
+    . '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+    . '<td align="center" valign="middle" style="width:56px;height:56px;border-radius:50%;background:#5CB650;text-align:center;vertical-align:middle;font-size:28px;line-height:56px;font-weight:700;color:#FFFFFF;">&#10003;</td>'
+    . '</tr></table></td></tr></table>'
     . '<h1 style="margin:0 0 12px;font-size:24px;line-height:32px;font-weight:700;color:#242424;">Merci ' . h($prenom) . ', votre demande est bien arrivée.</h1>'
     . '<p style="margin:0 0 24px;color:#373737;">Nous l’étudions et nous vous recontactons rapidement, du lundi au vendredi entre 8h et 18h. Le devis est gratuit et sans engagement.</p>'
     . '<p style="margin:0 0 4px;font-size:13px;color:#6b6b66;">Votre demande</p>'
