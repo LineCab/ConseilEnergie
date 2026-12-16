@@ -36,7 +36,7 @@ docker compose up -d --build
 
 Le site répond sur le port `HTTP_PORT` (8080 par défaut). Placez devant un proxy HTTPS (Traefik, Caddy, Nginx Proxy Manager…) : le conteneur redirige vers `https://conseilenergie.pro` les requêtes arrivées en HTTP via le proxy (`X-Forwarded-Proto`) et celles sur `www.`.
 
-- **E-mails du formulaire** : `contact.php` se connecte directement au serveur SMTP défini par `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`starttls`, `tls` ou `none`), `SMTP_USER` et `SMTP_PASSWORD`. Pour la boîte OVH : `ssl0.ovh.net`, port 465, `tls`. `CONTACT_TO` / `CONTACT_FROM` changent les adresses de réception et d'envoi.
+- **E-mails du formulaire** : `contact.php` se connecte directement au serveur SMTP défini par `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`ssl`/`tls` pour le port 465, `starttls` pour le 587, ou `none`), `SMTP_USER` et `SMTP_PASSWORD`. Pour la boîte OVH : `ssl0.ovh.net`, port 465, `tls`. `CONTACT_TO` / `CONTACT_FROM` changent les adresses de réception et d'envoi.
 - **Stockage persistant** (volumes Docker) :
   - `site-data` → `/var/lib/conseilenergie` : compteurs anti-abus du formulaire (effacés au bout d'une heure) ;
   - `site-logs` → `/var/log/conseilenergie` : `access.log`, `error.log`, `php-error.log` et `mail.log` (statut de chaque envoi, sans le contenu ni l'adresse complète du client).
