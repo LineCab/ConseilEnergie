@@ -12,6 +12,8 @@ export type Activite = {
   /** Nom court (menu, footer, formulaire) */
   label: string;
   title: string;
+  /** Titre de l'onglet et de Google (balise <title>), avec la ville pour le référencement local. ~60 caractères max. */
+  metaTitle: string;
   audience: 'particuliers' | 'professionnels' | 'tous';
   summary: string;
   intro: string;
@@ -56,6 +58,7 @@ export const activites: Activite[] = [
     slug: 'climatisation',
     label: 'Climatisation',
     title: 'Climatisation réversible',
+    metaTitle: 'Climatisation réversible à Montech et Montauban',
     audience: 'particuliers',
     summary: 'Rafraîchir l’été, chauffer à la mi-saison. Murale, console, gainable ou multi-split.',
     intro:
@@ -152,6 +155,7 @@ export const activites: Activite[] = [
     slug: 'pompes-a-chaleur',
     label: 'Pompes à chaleur',
     title: 'Pompe à chaleur',
+    metaTitle: 'Pompe à chaleur air/eau et air/air à Montech',
     audience: 'particuliers',
     summary: 'Air/eau pour remplacer une chaudière fioul ou gaz ; air/air pour chauffer pièce par pièce.',
     intro:
@@ -204,6 +208,7 @@ export const activites: Activite[] = [
     slug: 'eau-chaude',
     label: 'Eau chaude',
     title: 'Ballon thermodynamique',
+    metaTitle: 'Ballon thermodynamique à Montech et Montauban',
     audience: 'particuliers',
     summary: 'L’eau chaude sanitaire grâce aux calories de l’air, pour remplacer un cumulus.',
     intro:
@@ -247,6 +252,7 @@ export const activites: Activite[] = [
     slug: 'photovoltaique-solaire',
     label: 'Photovoltaïque et solaire',
     title: 'Panneaux photovoltaïques et solaires',
+    metaTitle: 'Panneaux photovoltaïques à Montech et Montauban',
     audience: 'particuliers',
     summary: 'Produire et consommer votre propre électricité, après étude de la toiture.',
     intro:
@@ -289,6 +295,7 @@ export const activites: Activite[] = [
     slug: 'bornes-adoucisseurs-vmc',
     label: 'Bornes, adoucisseurs, VMC',
     title: 'Bornes, adoucisseurs et VMC',
+    metaTitle: 'Borne de recharge, adoucisseur et VMC à Montech',
     audience: 'particuliers',
     summary: 'Recharger votre véhicule, protéger vos équipements du calcaire, renouveler l’air.',
     intro:
@@ -324,6 +331,7 @@ export const activites: Activite[] = [
     slug: 'professionnels',
     label: 'Professionnels',
     title: 'Froid et ventilation pour les professionnels',
+    metaTitle: 'Climatisation et froid pour les professionnels',
     audience: 'professionnels',
     summary:
       'Commerces, bureaux, ateliers, locaux techniques : plus de 10 ans d’expérience dans le froid commercial.',
@@ -382,6 +390,7 @@ export const activites: Activite[] = [
     slug: 'entretien-depannage',
     label: 'Entretien et dépannage',
     title: 'Entretien et dépannage',
+    metaTitle: 'Entretien et dépannage clim et PAC à Montech',
     audience: 'tous',
     summary: 'Sur vos équipements, même posés par un autre installateur.',
     intro:

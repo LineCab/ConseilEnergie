@@ -6,7 +6,7 @@ export const site = {
   name: 'Conseil Énergie',
   url: 'https://conseilenergie.pro',
   description:
-    'Installateur RGE QualiPAC à Montech : climatisation, pompes à chaleur, ballons thermodynamiques et panneaux photovoltaïques pour particuliers et professionnels, autour de Montech, Montauban et Toulouse.',
+    'Installateur RGE QualiPAC à Montech : climatisation, pompe à chaleur, ballon thermodynamique et photovoltaïque, près de Montauban et Toulouse. Devis gratuit.',
   // À CONFIRMER : numéro repris du site actuel.
   phone: '07 84 16 65 75',
   phoneHref: 'tel:+33784166575',
