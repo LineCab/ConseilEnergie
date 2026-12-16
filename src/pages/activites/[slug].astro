@@ -6,6 +6,8 @@ import RingMotif from '../../components/RingMotif.astro';
 import Gallery from '../../components/Gallery.astro';
 import { activites, type Activite } from '../../data/activites';
 import { photo } from '../../data/photos';
+import { site } from '../../data/site';
+import { ORG_ID } from '../../lib/seo';
 
 export function getStaticPaths() {
   return activites.map((a) => ({ params: { slug: a.slug }, props: { a } }));
@@ -13,16 +15,43 @@ export function getStaticPaths() {
 const { a } = Astro.props as { a: Activite };
 const devisHref = `/contact/?equipement=${encodeURIComponent(a.formValue)}`;
 const [heroMain, ...heroSide] = a.heroPhotos;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const serviceLd = {
+  '@type': 'Service',
+  '@id': `${pageUrl}#service`,
+  name: a.title,
+  serviceType: a.label,
+  description: `${a.summary} ${a.intro}`,
+  url: pageUrl,
+  provider: { '@id': ORG_ID },
+  areaServed: site.area.map((c) => ({ '@type': 'City', name: c })),
+  audience: {
+    '@type': a.audience === 'professionnels' ? 'BusinessAudience' : 'Audience',
+    audienceType: a.audience === 'tous' ? 'Particuliers et professionnels' : a.audience === 'professionnels' ? 'Professionnels' : 'Particuliers',
+  },
+  ...(a.brands?.length ? { brand: a.brands.map((b) => ({ '@type': 'Brand', name: b.name })) } : {}),
+  ...(a.variants.length
+    ? {
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: a.variantsTitle,
+          itemListElement: a.variants.map((v) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: v.title, description: v.text },
+          })),
+        },
+      }
+    : {}),
+};
 const faqLd = a.faq.length
   ? {
-      '@context': 'https://schema.org',
       '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
       mainEntity: a.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     }
   : null;
 ---
-<Base title={a.title} description={`${a.summary} Conseil Énergie, installateur RGE à Montech, Montauban et Toulouse. Devis gratuit.`} devisEquipement={a.formValue} ogImage={heroMain}>
-  {faqLd && <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />}
+<Base title={a.title} description={`${a.summary} Conseil Énergie, installateur RGE à Montech, Montauban et Toulouse. Devis gratuit.`} devisEquipement={a.formValue} ogImage={heroMain} schema={faqLd ? [serviceLd, faqLd] : [serviceLd]}>
 
   <section class="hero">
     <div class:list={['container', 'hero__grid', { 'hero__grid--solo': !heroMain }]}>

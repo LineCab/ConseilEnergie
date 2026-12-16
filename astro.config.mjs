@@ -10,7 +10,16 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/merci/'),
+      // Pages en noindex exclues du plan du site
+      filter: (page) => !['/merci/', '/mentions-legales/', '/confidentialite/', '/404'].some((p) => page.includes(p)),
+      changefreq: 'monthly',
+      lastmod: new Date(),
+      serialize(item) {
+        const path = new URL(item.url).pathname;
+        item.priority = path === '/' ? 1 : path.startsWith('/activites/') || path === '/contact/' ? 0.8 : 0.6;
+        if (path === '/actualites/') item.changefreq = /** @type {any} */ ('weekly');
+        return item;
+      },
     }),
   ],
 });

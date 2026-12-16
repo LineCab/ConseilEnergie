@@ -54,9 +54,15 @@ Le site répond sur le port `HTTP_PORT` (8080 par défaut). Placez devant un pro
 | Le widget Arturin                                   | coller les codes d'intégration dans `src/data/site.ts` (`arturin.feed` et `arturin.latest`) |
 | L'adresse qui reçoit le formulaire                  | `public/contact.php` (`TO_EMAIL`)         |
 | Les mentions légales                                | `src/pages/mentions-legales.astro`        |
+| Données structurées Google (JSON-LD), llms.txt      | `src/lib/seo.ts` et `src/lib/llms.ts` (alimentés par `src/data/`) |
+| Robots autorisés (moteurs et IA)                    | `src/pages/robots.txt.ts`                 |
 | Couleurs, typographie, boutons                      | `src/styles/global.css`                   |
 
 Les photos sont optimisées automatiquement au build (WebP, plusieurs tailles).
+
+### Référencement (SEO et IA)
+
+Générés à chaque build : `sitemap-index.xml` (et `/sitemap.xml`), `robots.txt`, `llms.txt` et `llms-full.txt` (résumé du site pour ChatGPT, Claude, Perplexity…), `site.webmanifest`, balises meta, Open Graph, URL canoniques et données structurées schema.org (entreprise `HVACBusiness`, fil d'Ariane, `Service` et `FAQPage` sur chaque activité). Après la mise en ligne : déclarer `https://conseilenergie.pro/sitemap-index.xml` dans Google Search Console et Bing Webmaster Tools, et relier la fiche Google Business Profile au site.
 
 ## Structure
 
