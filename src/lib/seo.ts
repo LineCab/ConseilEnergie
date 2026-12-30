@@ -4,15 +4,20 @@
  * Règle : aucune information inventée (pas de note d'avis, pas de coordonnées GPS, pas de prix).
  */
 import { site } from '../data/site';
-import { activites } from '../data/activites';
+import { activites, autresPrestations } from '../data/activites';
 
 export const ORG_ID = `${site.url}/#entreprise`;
 export const WEBSITE_ID = `${site.url}/#site`;
 
-/** Réseaux sociaux réellement renseignés (les liens génériques vers la page d'accueil du réseau sont ignorés). */
+/** Profil LinkedIn personnel de David Cabaret : rattaché au fondateur, pas à l'entreprise. */
+const isPersonal = (href: string) => href.includes('linkedin.com/in/');
+const davidProfiles = site.socials.map((s) => s.href).filter(isPersonal);
+
+/** Réseaux sociaux de l'entreprise réellement renseignés (les liens génériques vers la page d'accueil du réseau sont ignorés). */
 export const sameAs = site.socials
   .map((s) => s.href)
   .filter((href) => {
+    if (isPersonal(href)) return false;
     try {
       return new URL(href).pathname.replace(/\/+$/, '') !== '';
     } catch {
@@ -57,7 +62,7 @@ export function organizationLd() {
       addressCountry: 'FR',
     },
     founder: [
-      { '@type': 'Person', name: 'David Cabaret', jobTitle: 'Gérant associé, président' },
+      { '@type': 'Person', name: 'David Cabaret', jobTitle: 'Gérant associé, président', ...(davidProfiles.length ? { sameAs: davidProfiles } : {}) },
       { '@type': 'Person', name: 'Mikhail Li', jobTitle: 'Gérant associé' },
     ],
     areaServed: [
@@ -103,10 +108,16 @@ export function organizationLd() {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Activités',
-      itemListElement: services.map((s) => ({
-        '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: s.name, url: s.url, description: s.description },
-      })),
+      itemListElement: [
+        ...services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.name, url: s.url, description: s.description },
+        })),
+        ...autresPrestations.map((x) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: x.title, description: x.text },
+        })),
+      ],
     },
     ...(sameAs.length ? { sameAs } : {}),
   };

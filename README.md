@@ -71,7 +71,7 @@ src/
   components/   en-tête, pied de page, bannière devis, galerie, flux réseaux sociaux, cookies…
   data/         contenus et réglages (voir tableau ci-dessus)
   layouts/      gabarit commun (SEO, polices, bandeau cookies)
-  pages/        une page par fichier ; activites/[slug].astro génère les 7 pages par type
+  pages/        une page par fichier ; activites/[slug].astro génère les 5 pages par type
   styles/       styles globaux et charte
 public/
   contact.php   envoi du formulaire (anti-spam : champ piège, délai minimum, limite par IP)

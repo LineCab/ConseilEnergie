@@ -125,6 +125,7 @@ const list = items.map((i) => ({ ...photo(i.photo), tags: i.tags ?? [] }));
     .gallery__btn:hover :global(.gallery__img) { transform: scale(1.04); }
   }
   .gallery__more { display: flex; justify-content: center; margin-top: 32px; }
+  .gallery__more[hidden] { display: none; }
 
   .lightbox {
     width: 100vw;

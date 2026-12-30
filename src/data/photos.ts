@@ -10,6 +10,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{
 });
 
 const alts: Record<string, string> = {
+  'ballon-thermodynamique-cuisine': 'Ballon thermodynamique intégré dans un placard de cuisine, avec son groupe extérieur sur la terrasse',
   'bi-split-salon-appartement': 'Unité murale blanche posée au-dessus d’une baie vitrée dans un appartement',
   'cache-groupe-balcon': 'Groupe extérieur de climatisation habillé d’un cache noir sur un balcon',
   'cache-groupe-exterieur': 'Cache gris anthracite intégrant un groupe extérieur dans une cour',
@@ -17,6 +18,7 @@ const alts: Record<string, string> = {
   'console-chambre': 'Console de climatisation blanche posée au sol dans une chambre',
   'console-salon': 'Console de climatisation sous un tableau dans un salon',
   'gainable-combles': 'Gaines et unité de climatisation gainable installées dans des combles',
+  'gainable-grille': 'Grille de soufflage d’une climatisation gainable intégrée au plafond',
   'gainable-grille-couloir': 'Grille de soufflage d’une climatisation gainable au-dessus d’une porte',
   'gainable-loupiac-travaux': 'Grille de climatisation gainable au plafond pendant les travaux',
   'gainable-salon-bibliotheque': 'Salon avec bibliothèques et grille de climatisation gainable discrète',
@@ -27,6 +29,7 @@ const alts: Record<string, string> = {
   'pac-groupes-facade': 'Deux groupes extérieurs de pompe à chaleur au pied d’une façade blanche',
   'photovoltaique-toiture-1': 'Panneaux photovoltaïques noirs sur une toiture en tuiles',
   'photovoltaique-toiture-2': 'Rangée de panneaux photovoltaïques sur un toit de tuiles',
+  'photovoltaique-toiture-3': 'Panneaux photovoltaïques sur le toit en tuiles d’une maison aux volets bleus',
   'pro-bureaux-cassette': 'Bureaux climatisés par une cassette encastrée au plafond',
   'pro-chambre-froide': 'Chambre froide avec évaporateurs au plafond et rayonnages de denrées',
   'pro-commerce-boulangerie': 'Comptoir et vitrines d’une boulangerie',

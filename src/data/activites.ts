@@ -14,7 +14,7 @@ export type Activite = {
   title: string;
   /** Titre de l'onglet et de Google (balise <title>), avec la ville pour le référencement local. ~60 caractères max. */
   metaTitle: string;
-  audience: 'particuliers' | 'professionnels' | 'tous';
+  audience: 'particuliers' | 'professionnels';
   summary: string;
   intro: string;
   heroPhotos: string[];
@@ -26,6 +26,7 @@ export type Activite = {
   steps: Step[];
   stepsPhoto?: string;
   galleryTitle: string;
+  /** La galerie ne s'affiche qu'à partir de GALLERY_MIN photos. */
   gallery: string[];
   aides: string;
   faq: Faq[];
@@ -79,7 +80,7 @@ export const activites: Activite[] = [
       {
         title: 'Gainable',
         text: 'Invisible : seules les grilles apparaissent. Elle dessert plusieurs pièces par des gaines.',
-        photo: 'gainable-grille-couloir',
+        photo: 'gainable-grille',
       },
       {
         title: 'Multi-split',
@@ -121,13 +122,11 @@ export const activites: Activite[] = [
     gallery: [
       'split-escalier-pierre',
       'split-salon-tv',
-      'console-bureau',
       'split-noir-cuisine',
       'console-salon',
       'gainable-salon-bibliotheque',
       'split-salon-corbarieu',
       'cache-groupe-exterieur',
-      'groupe-exterieur-facade-st-cirq',
       'gainable-combles',
     ],
     aides: aidesRge,
@@ -213,12 +212,13 @@ export const activites: Activite[] = [
     summary: 'L’eau chaude sanitaire grâce aux calories de l’air, pour remplacer un cumulus.',
     intro:
       'Le ballon thermodynamique chauffe l’eau sanitaire grâce aux calories de l’air : la solution pour remplacer un cumulus électrique et réduire la part de l’eau chaude dans votre facture.',
-    heroPhotos: ['pac-ecodan-ballon'],
+    heroPhotos: ['ballon-thermodynamique-cuisine', 'pac-ecodan-ballon'],
     variantsTitle: 'Quelle installation pour votre eau chaude ?',
     variants: [
       {
         title: 'Ballon thermodynamique',
         text: 'Un ballon avec sa propre pompe à chaleur intégrée, installé dans un garage, un cellier ou une buanderie.',
+        photo: 'ballon-thermodynamique-cuisine',
       },
       {
         title: 'Avec une pompe à chaleur air/eau',
@@ -234,7 +234,7 @@ export const activites: Activite[] = [
       text: 'Dépose de l’ancien ballon si besoin, raccordements, mise en service et réglages.',
     }),
     galleryTitle: 'Nos chantiers d’eau chaude',
-    gallery: ['pac-ecodan-ballon'],
+    gallery: ['ballon-thermodynamique-cuisine', 'pac-ecodan-ballon'],
     aides: aidesRge,
     faq: [
       {
@@ -257,7 +257,7 @@ export const activites: Activite[] = [
     summary: 'Produire et consommer votre propre électricité, après étude de la toiture.',
     intro:
       'Produisez une partie de votre électricité et consommez-la chez vous. Nous étudions votre toiture et vos usages avant de dimensionner l’installation. Nous posons aussi des panneaux et kits solaires pour l’eau chaude ou une production d’appoint.',
-    heroPhotos: ['photovoltaique-toiture-1', 'photovoltaique-toiture-2'],
+    heroPhotos: ['photovoltaique-toiture-1', 'photovoltaique-toiture-2', 'photovoltaique-toiture-3'],
     variantsTitle: 'Quelle installation solaire ?',
     variants: [
       {
@@ -268,6 +268,7 @@ export const activites: Activite[] = [
       {
         title: 'Panneaux et kits solaires',
         text: 'Pour l’eau chaude ou une production d’appoint, avec une installation plus légère.',
+        photo: 'photovoltaique-toiture-3',
       },
     ],
     stepsTitle: 'Votre installation solaire, étape par étape',
@@ -276,7 +277,7 @@ export const activites: Activite[] = [
       text: 'Pose en toiture, raccordement, mise en service et explication du suivi de production.',
     }),
     galleryTitle: 'Nos chantiers solaires',
-    gallery: ['photovoltaique-toiture-1', 'photovoltaique-toiture-2'],
+    gallery: ['photovoltaique-toiture-1', 'photovoltaique-toiture-2', 'photovoltaique-toiture-3'],
     aides:
       'Nous vous indiquons les aides et dispositifs possibles pour votre projet et vous accompagnons dans les démarches. Pose couverte par notre garantie décennale.',
     faq: [
@@ -290,42 +291,6 @@ export const activites: Activite[] = [
       },
     ],
     formValue: 'Panneaux photovoltaïques',
-  },
-  {
-    slug: 'bornes-adoucisseurs-vmc',
-    label: 'Bornes, adoucisseurs, VMC',
-    title: 'Bornes, adoucisseurs et VMC',
-    metaTitle: 'Borne de recharge, adoucisseur et VMC à Montech',
-    audience: 'particuliers',
-    summary: 'Recharger votre véhicule, protéger vos équipements du calcaire, renouveler l’air.',
-    intro:
-      'Pour compléter votre confort : une borne pour recharger votre véhicule électrique à domicile, un adoucisseur pour protéger vos équipements du calcaire, une VMC pour renouveler l’air et limiter l’humidité.',
-    heroPhotos: [],
-    variantsTitle: 'Nos autres équipements',
-    variants: [
-      {
-        id: 'bornes',
-        title: 'Bornes de recharge',
-        text: 'Recharger votre véhicule électrique à domicile, en toute sécurité.',
-      },
-      {
-        id: 'adoucisseurs',
-        title: 'Adoucisseurs d’eau',
-        text: 'Protéger vos canalisations, votre ballon et votre électroménager du calcaire.',
-      },
-      { id: 'vmc', title: 'VMC', text: 'Renouveler l’air et limiter l’humidité dans votre logement.' },
-    ],
-    stepsTitle: 'Comment ça se passe',
-    steps: etapesCommunes({
-      title: 'Pose et mise en service',
-      text: 'Installation, raccordements, mise en service et prise en main.',
-    }),
-    galleryTitle: 'Nos chantiers',
-    gallery: [],
-    aides:
-      'Nous vous indiquons les aides éventuelles pour votre équipement. Pose couverte par notre garantie décennale ; matériel garanti 5 ans sur la quasi-totalité des équipements.',
-    faq: [],
-    formValue: 'Borne de recharge',
   },
   {
     slug: 'professionnels',
@@ -386,42 +351,17 @@ export const activites: Activite[] = [
     ],
     formValue: 'Froid / ventilation pro',
   },
-  {
-    slug: 'entretien-depannage',
-    label: 'Entretien et dépannage',
-    title: 'Entretien et dépannage',
-    metaTitle: 'Entretien et dépannage clim et PAC à Montech',
-    audience: 'tous',
-    summary: 'Sur vos équipements, même posés par un autre installateur.',
-    intro:
-      'Une climatisation ou une pompe à chaleur bien entretenue reste efficace, silencieuse et dure plus longtemps. Nous assurons l’entretien, le dépannage et le SAV de nos installations.',
-    heroPhotos: ['installation-groupe-toiture', 'cache-groupe-exterieur'],
-    variantsTitle: 'Ce que nous faisons',
-    variants: [
-      {
-        title: 'Entretien régulier',
-        text: 'Nettoyage, contrôle et réglages pour garder un appareil performant.',
-      },
-      {
-        title: 'Dépannage',
-        text: 'Un appareil qui ne chauffe plus, ne refroidit plus ou fait du bruit : appelez-nous.',
-      },
-      { title: 'SAV', text: 'Nous suivons les équipements que nous posons, garantis 5 ans pour la quasi-totalité.' },
-    ],
-    stepsTitle: 'Comment ça se passe',
-    steps: [
-      { title: 'Votre appel', text: 'Vous nous décrivez l’appareil et le problème, du lundi au vendredi de 8h à 18h.' },
-      { title: 'Intervention', text: 'Nous fixons un rendez-vous et venons diagnostiquer sur place.' },
-      { title: 'Réparation ou devis', text: 'Nous réparons, ou nous vous remettons un devis gratuit si une pièce est à remplacer.' },
-      { title: 'Suivi', text: 'Nous pouvons ensuite assurer l’entretien régulier de votre équipement.' },
-    ],
-    galleryTitle: 'Sur le terrain',
-    gallery: ['installation-groupe-toiture', 'cache-groupe-exterieur'],
-    aides:
-      'Nos interventions sont couvertes par notre responsabilité civile professionnelle. Matériel posé par nos soins garanti 5 ans sur la quasi-totalité des équipements.',
-    faq: [],
-    formValue: 'Je ne sais pas encore',
-  },
+];
+
+/** Nombre minimum de photos pour afficher la galerie d'une activité */
+export const GALLERY_MIN = 4;
+
+/** Prestations sans page dédiée : cartes « Et aussi pour votre maison » de la page Activités */
+export const autresPrestations = [
+  { title: 'Bornes de recharge', text: 'Recharger votre véhicule électrique à domicile.' },
+  { title: 'Adoucisseurs d’eau', text: 'Protéger vos équipements du calcaire.' },
+  { title: 'VMC', text: 'Renouveler l’air et limiter l’humidité.' },
+  { title: 'Entretien et dépannage', text: 'Sur vos équipements, même posés par un autre installateur.' },
 ];
 
 export const activitesParticuliers = activites.filter((a) => a.audience === 'particuliers');

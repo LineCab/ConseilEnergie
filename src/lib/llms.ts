@@ -3,7 +3,7 @@
  * Uniquement des faits validés par l'entreprise : aucun chiffre ni avis inventé.
  */
 import { site } from '../data/site';
-import { activites } from '../data/activites';
+import { activites, autresPrestations } from '../data/activites';
 
 const u = (path: string) => `${site.url}${path}`;
 const plain = (s: string) => s.replace(/[’‘]/g, "'");
@@ -33,6 +33,7 @@ export function llmsTxt(full: boolean): string {
   );
   L.push('## Activités', '');
   for (const a of activites) L.push(`- [${plain(a.title)}](${u(`/activites/${a.slug}/`)}): ${plain(a.summary)}`);
+  for (const x of autresPrestations) L.push(`- ${plain(x.title)} : ${plain(x.text)}`);
   L.push('');
   L.push('## Pages', '');
   L.push(

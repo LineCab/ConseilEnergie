@@ -3,15 +3,15 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import RingMotif from '../../components/RingMotif.astro';
-import { activites, activitesParticuliers, getActivite } from '../../data/activites';
+import { activitesParticuliers, autresPrestations, getActivite } from '../../data/activites';
 import { photo } from '../../data/photos';
 
-const lignes = activitesParticuliers.filter((a) => a.slug !== 'bornes-adoucisseurs-vmc');
+const lignes = activitesParticuliers;
 const lignesPhotos: Record<string, string[]> = {
   climatisation: ['split-noir-mat-frouzins', 'console-chambre', 'gainable-salon-bibliotheque'],
   'pompes-a-chaleur': ['pac-groupes-facade', 'groupe-exterieur-facade-st-cirq', 'groupe-exterieur-auvent'],
-  'eau-chaude': ['pac-ecodan-ballon'],
-  'photovoltaique-solaire': ['photovoltaique-toiture-1', 'photovoltaique-toiture-2'],
+  'eau-chaude': ['ballon-thermodynamique-cuisine', 'pac-ecodan-ballon'],
+  'photovoltaique-solaire': ['photovoltaique-toiture-1', 'photovoltaique-toiture-2', 'photovoltaique-toiture-3'],
 };
 const lignesTags: Record<string, string[]> = {
   climatisation: ['Mitsubishi Electric', 'Heiwa'],
@@ -20,21 +20,12 @@ const lignesTags: Record<string, string[]> = {
   'photovoltaique-solaire': ['Autoconsommation'],
 };
 
-const etAussi = [
-  { t: 'Panneaux et kits solaires', d: 'Pour l’eau chaude ou une production d’appoint.', href: '/activites/photovoltaique-solaire/' },
-  { t: 'Bornes de recharge', d: 'Recharger votre véhicule électrique à domicile.', href: '/activites/bornes-adoucisseurs-vmc/#bornes' },
-  { t: 'Adoucisseurs d’eau', d: 'Protéger vos équipements du calcaire.', href: '/activites/bornes-adoucisseurs-vmc/#adoucisseurs' },
-  { t: 'VMC', d: 'Renouveler l’air et limiter l’humidité.', href: '/activites/bornes-adoucisseurs-vmc/#vmc' },
-  { t: 'Entretien et dépannage', d: 'Sur vos équipements, même posés par un autre installateur.', href: '/activites/entretien-depannage/' },
-];
-
 const pro = getActivite('professionnels');
 const proPhotos: Record<string, string[]> = {
   'grandes-surfaces': ['pro-bureaux-cassette', 'pro-open-space-cassettes'],
   'chambres-froides': ['pro-chambre-froide', 'pro-commerce-boulangerie'],
   ventilation: ['pro-gaines-ventilation-1', 'pro-gaines-ventilation-2'],
 };
-void activites;
 ---
 <Base
   pageType="CollectionPage"
@@ -120,13 +111,10 @@ void activites;
         <h3>Et aussi pour votre maison</h3>
         <ul class="aussi__grid">
           {
-            etAussi.map((x) => (
-              <li>
-                <a href={x.href} class="aussi__card">
-                  <span class="aussi__t">{x.t}</span>
-                  <span class="aussi__d">{x.d}</span>
-                  <span class="aussi__more">En savoir plus →</span>
-                </a>
+            autresPrestations.map((x) => (
+              <li class="aussi__card">
+                <span class="aussi__t">{x.title}</span>
+                <span class="aussi__d">{x.text}</span>
               </li>
             ))
           }
@@ -238,24 +226,19 @@ void activites;
   .aussi { margin-top: 56px; }
   .aussi h3 { font-size: 1.0625rem; margin-bottom: 20px; }
   .aussi__grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  @media (min-width: 1024px) {
+    .aussi__grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  }
   .aussi__card {
     display: grid;
     gap: 10px;
     align-content: start;
-    height: 100%;
     padding: 20px;
     border-radius: var(--radius);
     background: var(--white);
-    text-decoration: none;
-    color: inherit;
-    transition: box-shadow 0.25s var(--ease-out), transform 0.25s var(--ease-out);
   }
   .aussi__t { font-weight: 600; color: var(--ink); line-height: 1.3; }
   .aussi__d { font-size: 0.8125rem; color: var(--muted); }
-  .aussi__more { font-size: 0.8125rem; font-weight: 500; color: var(--green-ink); margin-top: 4px; }
-  @media (hover: hover) and (pointer: fine) {
-    .aussi__card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
-  }
 
   #professionnels :global(.pro-motif) { width: 420px; right: -160px; top: -60px; }
   .pro-grid { display: grid; gap: 16px; }
