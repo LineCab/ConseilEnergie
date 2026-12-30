@@ -2,7 +2,8 @@
  * Contenu des pages « Activités ». Une entrée = une page /activites/<slug>/.
  * Les réponses de FAQ sont volontairement prudentes : à relire avec David et Mikhail.
  */
-export type Variant = { title: string; text: string; photo?: string; id?: string };
+/** photoPosition : zone de la photo à garder visible (CSS object-position), centre par défaut */
+export type Variant = { title: string; text: string; photo?: string; photoPosition?: string; id?: string };
 export type Brand = { name: string; items: string[] };
 export type Step = { title: string; text: string };
 export type Faq = { q: string; a: string };
@@ -80,7 +81,8 @@ export const activites: Activite[] = [
       {
         title: 'Gainable',
         text: 'Invisible : seules les grilles apparaissent. Elle dessert plusieurs pièces par des gaines.',
-        photo: 'gainable-grille',
+        photo: 'gainable-grille-couloir',
+        photoPosition: 'center top',
       },
       {
         title: 'Multi-split',

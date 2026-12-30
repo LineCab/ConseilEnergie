@@ -99,7 +99,7 @@ const faqLd = a.faq.length
             <li class="variant" id={v.id} data-reveal style={`--reveal-i:${i}`}>
               {v.photo ? (
                 <div class="photo variant__img">
-                  <Image src={photo(v.photo).src} alt={photo(v.photo).alt} widths={[320, 520]} sizes="(min-width: 1024px) 290px, 92vw" />
+                  <Image src={photo(v.photo).src} alt={photo(v.photo).alt} style={v.photoPosition && `object-position: ${v.photoPosition}`} widths={[320, 520]} sizes="(min-width: 1024px) 290px, 92vw" />
                 </div>
               ) : (
                 <div class="variant__img variant__img--empty" aria-hidden="true">

@@ -18,7 +18,6 @@ const alts: Record<string, string> = {
   'console-chambre': 'Console de climatisation blanche posée au sol dans une chambre',
   'console-salon': 'Console de climatisation sous un tableau dans un salon',
   'gainable-combles': 'Gaines et unité de climatisation gainable installées dans des combles',
-  'gainable-grille': 'Grille de soufflage d’une climatisation gainable intégrée au plafond',
   'gainable-grille-couloir': 'Grille de soufflage d’une climatisation gainable au-dessus d’une porte',
   'gainable-loupiac-travaux': 'Grille de climatisation gainable au plafond pendant les travaux',
   'gainable-salon-bibliotheque': 'Salon avec bibliothèques et grille de climatisation gainable discrète',
