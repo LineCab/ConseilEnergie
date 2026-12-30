@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import RingMotif from '../../components/RingMotif.astro';
 import Gallery from '../../components/Gallery.astro';
-import { activites, type Activite } from '../../data/activites';
+import { activites, GALLERY_MIN, type Activite } from '../../data/activites';
 import { photo } from '../../data/photos';
 import { site } from '../../data/site';
 import { ORG_ID } from '../../lib/seo';
@@ -14,6 +14,7 @@ export function getStaticPaths() {
 }
 const { a } = Astro.props as { a: Activite };
 const devisHref = `/contact/?equipement=${encodeURIComponent(a.formValue)}`;
+const showGallery = a.gallery.length >= GALLERY_MIN;
 const [heroMain, ...heroSide] = a.heroPhotos;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const serviceLd = {
@@ -27,7 +28,7 @@ const serviceLd = {
   areaServed: site.area.map((c) => ({ '@type': 'City', name: c })),
   audience: {
     '@type': a.audience === 'professionnels' ? 'BusinessAudience' : 'Audience',
-    audienceType: a.audience === 'tous' ? 'Particuliers et professionnels' : a.audience === 'professionnels' ? 'Professionnels' : 'Particuliers',
+    audienceType: a.audience === 'professionnels' ? 'Professionnels' : 'Particuliers',
   },
   ...(a.brands?.length ? { brand: a.brands.map((b) => ({ '@type': 'Brand', name: b.name })) } : {}),
   ...(a.variants.length
@@ -98,7 +99,7 @@ const faqLd = a.faq.length
             <li class="variant" id={v.id} data-reveal style={`--reveal-i:${i}`}>
               {v.photo ? (
                 <div class="photo variant__img">
-                  <Image src={photo(v.photo).src} alt={photo(v.photo).alt} widths={[320, 520]} sizes="(min-width: 1024px) 290px, 92vw" />
+                  <Image src={photo(v.photo).src} alt={photo(v.photo).alt} style={v.photoPosition && `object-position: ${v.photoPosition}`} widths={[320, 520]} sizes="(min-width: 1024px) 290px, 92vw" />
                 </div>
               ) : (
                 <div class="variant__img variant__img--empty" aria-hidden="true">
@@ -127,9 +128,7 @@ const faqLd = a.faq.length
               <h3>{b.name}</h3>
               <ul>
                 {b.items.map((it) => (
-                  <li>
-                    {it} <Icon name="arrow-right" size={14} />
-                  </li>
+                  <li>{it}</li>
                 ))}
               </ul>
             </div>
@@ -170,7 +169,7 @@ const faqLd = a.faq.length
   </section>
 
   {
-    a.gallery.length > 0 && (
+    showGallery && (
       <section class="section" aria-labelledby="gallery-title">
         <div class="container">
           <div class="section-head">
@@ -182,7 +181,7 @@ const faqLd = a.faq.length
     )
   }
 
-  <section class:list={['section', 'aides', { 'aides--white': a.gallery.length === 0 }]} aria-label="Aides, garanties et questions">
+  <section class:list={['section', 'aides', { 'aides--white': !showGallery }]} aria-label="Aides, garanties et questions">
     <div class="container aides__grid">
       <div class="aides__box">
         <h2>Aides et garanties</h2>
@@ -255,15 +254,10 @@ const faqLd = a.faq.length
   .brand { padding: 28px; }
   .brand h3 { margin-bottom: 16px; }
   .brand li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
     padding: 12px 0;
     border-top: 1px solid var(--line);
     font-size: 0.875rem;
   }
-  .brand li :global(svg) { color: var(--green); flex: none; }
 
   .steps :global(.steps__motif) { width: 520px; right: -200px; bottom: -160px; }
   .steps__grid { position: relative; display: grid; gap: 48px; }

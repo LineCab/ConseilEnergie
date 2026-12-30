@@ -31,6 +31,9 @@ ErrorDocument 404 /404.html
   # Plan du site : /sitemap.xml sert le plan généré par Astro (sitemap-0.xml)
   RewriteRule ^sitemap\.xml$ /sitemap-0.xml [L]
 
+  # Pages d'activités supprimées -> page Activités
+  RewriteRule ^activites/(bornes-adoucisseurs-vmc|entretien-depannage)/?$ /activites/ [L,R=301]
+
   # Anciennes adresses du site WordPress -> nouvelles pages.
   # À compléter avec la liste exacte des anciennes URL (voir la pull request).
   # RewriteRule ^ancienne-page/?$ /nouvelle-page/ [L,R=301]

@@ -17,11 +17,10 @@ export const site = {
   hq: { city: 'Montech', postalCode: '82700', label: 'Siège administratif' },
   depot: { label: 'Dépôt opérationnel', address: 'AlbaSud, Montauban (82000)' },
   area: ['Montech', 'Montauban', 'Toulouse'],
-  // À CONFIRMER : URL exactes des pages Facebook, Instagram et LinkedIn.
   socials: [
-    { name: 'Facebook', href: 'https://www.facebook.com/' },
-    { name: 'Instagram', href: 'https://www.instagram.com/' },
-    { name: 'LinkedIn', href: 'https://www.linkedin.com/' },
+    { name: 'Facebook', href: 'https://www.facebook.com/people/Conseil-Energie/61566624762119/' },
+    { name: 'Instagram', href: 'https://www.instagram.com/conseil_energie_montauban/' },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/in/david-cabaret-a6718141/' },
   ],
   // À FOURNIR : lien vers la fiche Google (avis).
   googleReviewsUrl: '',
